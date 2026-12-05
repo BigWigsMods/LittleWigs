@@ -504,15 +504,19 @@ BigWigs:AddSounds("Grand Proctor Beryllia", {
 })
 
 BigWigs:AddColors("General Kaal", {
+	[322895] = "red",
 	[322903] = "red",
 	[323821] = "orange",
-	[323845] = {"blue","orange"},
+	[323845] = {"blue","yellow"},
+	[1321573] = {"blue","yellow"},
 })
 
 BigWigs:AddSounds("General Kaal", {
+	[322895] = "warning",
 	[322903] = "warning",
-	[323821] = "alert",
+	[323821] = "alarm",
 	[323845] = "alert",
+	[1321573] = "alert",
 })
 
 BigWigs:AddColors("Sanguine Depths Trash", {
