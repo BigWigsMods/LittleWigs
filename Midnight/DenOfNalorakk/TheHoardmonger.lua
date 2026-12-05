@@ -102,7 +102,6 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 		end
 	end
 	if barInfo then
-		barInfo.createdAt = GetTime()
 		activeBars[eventInfo.id] = barInfo
 		activeBarBySpellId[barInfo.key] = eventInfo.id
 	end
