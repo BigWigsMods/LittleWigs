@@ -142,6 +142,32 @@ function mod:OnBossEnable()
 end
 
 --------------------------------------------------------------------------------
+-- Midnight Auras
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	mod:SetAuraData({
+		-- TODO add the rest of the trash auras
+		{324089, header = 166642, soundOnApplied = "info"}, -- Z'rali's Essence
+		{324092, soundOnApplied = "info", tip = CL.debuffWalkIntoObjectNote:format(CL.shield)}, -- Shining Radiance
+	})
+end
+
+--------------------------------------------------------------------------------
+-- Midnight Initialization
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	function mod:GetOptions()
+		return {
+		}
+	end
+
+	function mod:OnBossEnable()
+	end
+end
+
+--------------------------------------------------------------------------------
 -- Event Handlers
 --
 
