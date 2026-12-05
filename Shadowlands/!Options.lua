@@ -452,15 +452,19 @@ BigWigs:AddSounds("Plaguefall Trash", {
 BigWigs:AddColors("Kryxis the Voracious", {
 	[319650] = "purple",
 	[319654] = "orange",
-	[319685] = "yellow",
+	[319685] = {"blue","yellow"},
 	[319713] = {"blue","red"},
+	[1320391] = "orange",
+	[1320573] = "red",
 })
 
 BigWigs:AddSounds("Kryxis the Voracious", {
-	[319650] = "alarm",
+	[319650] = "alert",
 	[319654] = "alert",
-	[319685] = "alert",
+	[319685] = "info",
 	[319713] = "alarm",
+	[1320391] = "alarm",
+	[1320573] = "long",
 })
 
 BigWigs:AddColors("Executor Tarvold", {
