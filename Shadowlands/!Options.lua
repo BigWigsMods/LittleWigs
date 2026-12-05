@@ -486,16 +486,20 @@ BigWigs:AddSounds("Executor Tarvold", {
 })
 
 BigWigs:AddColors("Grand Proctor Beryllia", {
-	[325254] = "orange",
+	[325254] = "purple",
 	[325360] = "red",
-	[326039] = "yellow",
+	[325791] = "red",
+	[326039] = "orange",
+	[328593] = "yellow",
 	[328737] = "blue",
 })
 
 BigWigs:AddSounds("Grand Proctor Beryllia", {
 	[325254] = "alert",
 	[325360] = "long",
+	[325791] = "long",
 	[326039] = "alert",
+	[328593] = "info",
 	[328737] = "info",
 })
 
