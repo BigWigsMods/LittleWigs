@@ -83,7 +83,6 @@ end
 
 function mod:OnBossEnable()
 	self:RegisterEvent("UNIT_SPELLCAST_START", "UNIT_SPELLCAST")
-	self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST")
 	self:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST")
 end
 
@@ -109,11 +108,6 @@ do
 		else -- only nameplate units (trash mobs)
 			if not unit:find("^nameplate") then return end
 		end
-
-		-- filter UNIT_SPELLCAST_SUCCEEDED events for spells with a cast bar
-		if event == "UNIT_SPELLCAST_SUCCEEDED" and castBarID then return end
-
-		-- basic filters
 		if level ~= STANDARD_LEVEL and not isLieutenant then return end -- skip low-level mobs
 		if not UnitIsEnemy("player", unit) then return end -- skip friendly/neutral
 		if BigWigsLoader.UnitClassification(unit) ~= "elite" then return end -- elite only
