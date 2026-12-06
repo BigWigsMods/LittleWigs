@@ -321,15 +321,17 @@ BigWigs:AddSounds("Gemellus", {
 })
 
 BigWigs:AddColors("Degentrius", {
-	[1215087] = "red",
-	[1215897] = "blue",
-	[1280113] = "purple",
+	[1215067] = "red",
+	[1215893] = "blue",
+	[1280106] = "orange",
+	[1332555] = "yellow",
 })
 
 BigWigs:AddSounds("Degentrius", {
-	[1215087] = "info",
-	[1215897] = "warning",
-	[1280113] = "alarm",
+	[1215067] = "info",
+	[1215893] = "warning",
+	[1280106] = "alarm",
+	[1332555] = "alert",
 })
 
 BigWigs:AddColors("Muro'jin and Nekraxx", {
