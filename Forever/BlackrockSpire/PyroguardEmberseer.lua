@@ -5,7 +5,9 @@
 local mod, CL = BigWigs:NewBoss("Pyroguard Emberseer", 229)
 if not mod then return end
 mod:RegisterEnableMob(9816, 10316) -- Pyroguard Emberseer, Blackhand Incarcerator
+mod:SetEncounterID(3062)
 mod:SetAllowWin(true)
+mod:SetEnabledOnInstanceEntry(true)
 
 --------------------------------------------------------------------------------
 -- Localization
@@ -28,8 +30,6 @@ end
 
 function mod:OnBossEnable()
 	self:RegisterEvent("CHAT_MSG_MONSTER_EMOTE")
-
-	self:Death("Win", 9816) -- No encounter events
 end
 
 --------------------------------------------------------------------------------
