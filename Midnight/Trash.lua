@@ -2,7 +2,7 @@
 -- Module Declaration
 --
 
-local mod, CL = BigWigs:NewBoss("Common Trash", {2813, 2825, 2859, 2923, 2993, 2521, 1877, 1762}) -- S2 dungeons
+local mod, CL = BigWigs:NewBoss("Common Trash", {1762,1877,2521,2813,2825,2859,2923,2993, 725,1195,1841,2284,2451,2811,2874,3062}) -- S2 dungeons, S3 dungeons
 if not mod then return end
 mod:SetTrashModule(true)
 mod:SetUsesRangeChecks(true)
@@ -83,7 +83,6 @@ end
 
 function mod:OnBossEnable()
 	self:RegisterEvent("UNIT_SPELLCAST_START", "UNIT_SPELLCAST")
-	self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST")
 	self:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST")
 end
 
@@ -109,11 +108,6 @@ do
 		else -- only nameplate units (trash mobs)
 			if not unit:find("^nameplate") then return end
 		end
-
-		-- filter UNIT_SPELLCAST_SUCCEEDED events for spells with a cast bar
-		if event == "UNIT_SPELLCAST_SUCCEEDED" and castBarID then return end
-
-		-- basic filters
 		if level ~= STANDARD_LEVEL and not isLieutenant then return end -- skip low-level mobs
 		if not UnitIsEnemy("player", unit) then return end -- skip friendly/neutral
 		if BigWigsLoader.UnitClassification(unit) ~= "elite" then return end -- elite only
