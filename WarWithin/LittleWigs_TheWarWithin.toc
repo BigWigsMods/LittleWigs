@@ -7,7 +7,7 @@
 ## Title-deDE: LittleWigs [|cffeda55fThe War Within|r]
 ## Title-frFR: LittleWigs [|cffeda55fThe War Within|r]
 ## Title-itIT: LittleWigs [|cffeda55fThe War Within|r]
-## Title-koKR: LittleWigs [|cffeda55fThe War Within|r]
+## Title-koKR: LittleWigs [|cffeda55f내부 전쟁|r]
 ## Title-ruRU: LittleWigs [|cffeda55fThe War Within|r]
 ## Title-ptBR: LittleWigs [|cffeda55fThe War Within|r]
 ## Title-esES: LittleWigs [|cffeda55fThe War Within|r]

@@ -326,7 +326,7 @@ BigWigsAPI.SetBossModuleLocale("Dread Captain Lockwood", {
 -- Temple of Sethraliss
 
 BigWigsAPI.SetBossModuleLocale("Avatar of Sethraliss", {
-	--heal_boss = "The Avatar can be healed",
+	heal_boss = "화신 치유 가능",
 })
 
 BigWigsAPI.SetBossModuleLocale("Temple of Sethraliss Trash", {
