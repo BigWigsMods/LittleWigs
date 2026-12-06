@@ -71,6 +71,200 @@ function mod:OnWin()
 end
 
 --------------------------------------------------------------------------------
+-- Midnight Locals
+--
+
+local callOfTheDeepCount = 1
+local thunderingSlamCount = 1
+local shockingRelicCount = 1
+local count35 = 1
+local activeBars = {}
+local backupBars = {}
+
+--------------------------------------------------------------------------------
+-- Midnight Renames
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	mod:SetRenames({
+		[369605] = {369605}, -- Chieftain's Call
+		[369703] = {369703}, -- Quaking Slam
+		[382306] = {382306}, -- Shocking Relic
+	})
+end
+
+--------------------------------------------------------------------------------
+-- Midnight Auras
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	mod:SetAuraData({
+		{1329322, header = 186658, tip = CL.debuffDotAfterCastNote:format(mod:SpellName(1329322))}, -- Grounding Brand (Stalwart Geomancer)
+		{1329644, header = 186696, soundOnApplied = "warning", tip = CL.debuffFailureMoveFromCastNote:format(mod:SpellName(1329395))}, -- Megashock (Shocking Relic)
+	})
+end
+
+--------------------------------------------------------------------------------
+-- Midnight Initialization
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	function mod:GetOptions()
+		return {
+			369605, -- Chieftain's Call
+			369703, -- Quaking Slam
+			382306, -- Shocking Relic
+		}
+	end
+
+	function mod:OnBossEnable()
+	end
+
+	mod:UseCustomTimers(true)
+	function mod:OnEncounterStart()
+		callOfTheDeepCount = 1
+		thunderingSlamCount = 1
+		shockingRelicCount = 1
+		count35 = 1
+		activeBars = {}
+		backupBars = {}
+		if self:ShouldShowBars() then
+			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
+			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
+			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
+		end
+	end
+
+	function mod:OnBossDisable()
+		for eventID in next, backupBars do
+			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+		end
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Timeline Event Handlers
+--
+
+function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
+	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
+	local duration = self:RoundNumber(eventInfo.duration, 0)
+	local barInfo
+	-- initial: QS 9s, CoD 20s, SR 35s
+	-- repeating cycle: QS 22s, CoD 35s, SR 50s
+	if duration == 9 or duration == 22 then -- Thundering Slam
+		barInfo = self:ThunderingSlamTimeline(eventInfo)
+	elseif duration == 20 or (duration == 35 and count35 > 1) then -- Call of the Deep
+		barInfo = self:CallOfTheDeepTimeline(eventInfo)
+	elseif duration == 50 or (duration == 35 and count35 == 1) then -- Shocking Relic
+		barInfo = self:ShockingRelicTimeline(eventInfo)
+	elseif not self:IsWiping() then
+		self:ErrorForTimelineEvent(eventInfo)
+		backupBars[eventInfo.id] = true
+		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
+		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
+		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
+			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
+		end
+	end
+	if duration == 35 then
+		count35 = count35 + 1
+	end
+	if barInfo then
+		activeBars[eventInfo.id] = barInfo
+	end
+end
+
+function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
+	local barInfo = activeBars[eventID]
+	if barInfo then
+		local state = C_EncounterTimeline.GetEventState(eventID)
+		if state == 0 then -- Active
+			self:ResumeBar(barInfo.key, barInfo.msg)
+		elseif state == 1 then -- Paused
+			self:PauseBar(barInfo.key, barInfo.msg)
+		elseif state == 2 then -- Finished
+			self:StopBar(barInfo.msg)
+			if barInfo.callback then
+				barInfo.callback()
+			end
+			activeBars[eventID] = nil
+		elseif state == 3 then -- Canceled
+			self:StopBar(barInfo.msg)
+			activeBars[eventID] = nil
+		end
+	elseif backupBars[eventID] then
+		local newState = C_EncounterTimeline.GetEventState(eventID)
+		if newState == 0 then -- Enum.EncounterTimelineEventState.Active
+			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
+		elseif newState == 1 then -- Enum.EncounterTimelineEventState.Paused
+			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
+		else -- Canceled / Finished
+			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+		end
+	end
+end
+
+function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
+	local barInfo = activeBars[eventID]
+	if barInfo then
+		self:StopBar(barInfo.msg)
+		activeBars[eventID] = nil
+	elseif backupBars[eventID] then
+		backupBars[eventID] = nil
+		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Timeline Ability Handlers
+--
+
+function mod:CallOfTheDeepTimeline(eventInfo) -- Call of the Deep
+	local barText = CL.count:format(self:GetRename(369605), callOfTheDeepCount)
+	self:CDBar(369605, eventInfo.duration, barText, nil, eventInfo.id)
+	callOfTheDeepCount = callOfTheDeepCount + 1
+	return {
+		msg = barText,
+		key = 369605,
+		callback = function()
+			self:StopBlizzMessages(1)
+			self:Message(369605, "cyan", barText)
+			self:PlaySound(369605, "long")
+		end
+	}
+end
+
+function mod:ThunderingSlamTimeline(eventInfo) -- Thundering Slam
+	local barText = CL.count:format(self:GetRename(369703), thunderingSlamCount)
+	self:CDBar(369703, eventInfo.duration, barText, nil, eventInfo.id)
+	thunderingSlamCount = thunderingSlamCount + 1
+	return {
+		msg = barText,
+		key = 369703,
+		callback = function()
+			self:Message(369703, "orange", barText)
+			self:PlaySound(369703, "alarm")
+		end
+	}
+end
+
+function mod:ShockingRelicTimeline(eventInfo) -- Shocking Relic
+	local barText = CL.count:format(self:GetRename(382306), shockingRelicCount)
+	self:CDBar(382306, eventInfo.duration, barText, nil, eventInfo.id)
+	shockingRelicCount = shockingRelicCount + 1
+	return {
+		msg = barText,
+		key = 382306,
+		callback = function()
+			self:StopBlizzMessages(1)
+			self:Message(382306, "yellow", barText)
+			self:PlaySound(382306, "info")
+		end
+	}
+end
+
+--------------------------------------------------------------------------------
 -- Event Handlers
 --
 

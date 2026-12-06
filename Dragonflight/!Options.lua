@@ -1099,6 +1099,7 @@ BigWigs:AddColors("Bromach", {
 	[369700] = "yellow",
 	[369703] = "orange",
 	[369754] = "red",
+	[382306] = "yellow",
 })
 
 BigWigs:AddSounds("Bromach", {
@@ -1108,6 +1109,7 @@ BigWigs:AddSounds("Bromach", {
 	[369700] = "info",
 	[369703] = "alarm",
 	[369754] = "alert",
+	[382306] = "info",
 })
 
 BigWigs:AddColors("Sentinel Talondras", {
