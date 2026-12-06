@@ -97,7 +97,7 @@ function mod:CycloneShield()
 end
 
 function mod:StormsEdgeRemoved(args)
-	-- the buff is also removed if the the boss is defeated in Stage 1, this scheduled timer
+	-- the buff is also removed if the boss is defeated in Stage 1, this scheduled timer
 	-- will be immediately canceled in :OnWin in that scenario.
 	scheduledCycloneShield = self:ScheduleTimer("CycloneShield", 0.1)
 end

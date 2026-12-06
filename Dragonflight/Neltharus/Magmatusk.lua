@@ -134,7 +134,7 @@ do
 	end
 
 	function mod:LavaSpray(args)
-		-- Magmatusk targets a player about 1s into the the 3.5s Lava Spray cast
+		-- Magmatusk targets a player about 1s into the 3.5s Lava Spray cast
 		self:GetNextBossTarget(printTarget, args.sourceGUID, 2)
 		lavaSprayCount = lavaSprayCount + 1
 		if lavaSprayCount == 2 then
