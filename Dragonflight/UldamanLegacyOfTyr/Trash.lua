@@ -159,6 +159,32 @@ function mod:OnBossEnable()
 end
 
 --------------------------------------------------------------------------------
+-- Midnight Auras
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	mod:SetAuraData({
+		-- TODO add the rest of the trash auras
+		{375500, header = 191220}, -- Time Lock (Chrono-Lord Deios (RP version))
+	})
+end
+
+--------------------------------------------------------------------------------
+-- Midnight Initialization
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	function mod:GetOptions()
+		return {
+			"door_open",
+		}
+	end
+
+	function mod:OnBossEnable()
+	end
+end
+
+--------------------------------------------------------------------------------
 -- Event Handlers
 --
 
@@ -172,17 +198,18 @@ function mod:BigWigs_OnBossWin(event, module)
 	end
 end
 
--- triggered from Bromach's OnWin
-function mod:BromachDefeated()
-	-- only start the RP timer if The Lost Dwarves have already been defeated, as they are the ones to open the door.
+function mod:BromachDefeated() -- triggered from Bromach's OnWin
 	-- don't show the bar in Mythic+ because the wait is much shorter there (~4s).
-	local info = C_ScenarioInfo.GetCriteriaInfo(1)
-	if info and info.completed and not self:MythicPlus() then
-		-- 20.37 [ENCOUNTER_END] 2556#Bromach#1#5#1",
-		-- 31.21 [CHAT_MSG_MONSTER_SAY] Nice work! That trogg has been a real pest.#Olaf
-		-- 36.20 [CHAT_MSG_MONSTER_SAY] We know how ta open the door, but that ugly rockhead always kept us out.#Eric \"The Swift\"
-		-- 38.75 [ZONE_CHANGED_INDOORS] Uldaman#Uldaman#Hall of the Keepers
-		self:Bar("door_open", 18.3, L.door_open, L.door_open_icon)
+	if not self:MythicPlus() then
+		-- only start the RP timer if The Lost Dwarves have already been defeated, as they are the ones to open the door.
+		local info = C_ScenarioInfo.GetCriteriaInfo(1)
+		if info and info.completed then
+			-- 20.37 [ENCOUNTER_END] 2556#Bromach#1#5#1",
+			-- 31.21 [CHAT_MSG_MONSTER_SAY] Nice work! That trogg has been a real pest.#Olaf
+			-- 36.20 [CHAT_MSG_MONSTER_SAY] We know how ta open the door, but that ugly rockhead always kept us out.#Eric \"The Swift\"
+			-- 38.75 [ZONE_CHANGED_INDOORS] Uldaman#Uldaman#Hall of the Keepers
+			self:Bar("door_open", 18.3, L.door_open, L.door_open_icon)
+		end
 	end
 end
 
