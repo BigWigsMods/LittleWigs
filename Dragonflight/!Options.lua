@@ -1153,17 +1153,21 @@ BigWigs:AddSounds("Emberon", {
 BigWigs:AddColors("Chrono-Lord Deios", {
 	[375727] = "purple",
 	[376049] = "orange",
-	[376208] = "yellow",
+	[376208] = {"green","yellow"},
+	[376292] = "yellow",
 	[376325] = "blue",
 	[377405] = {"blue","red"},
+	[1330606] = "purple",
 })
 
 BigWigs:AddSounds("Chrono-Lord Deios", {
 	[375727] = "alarm",
 	[376049] = "alarm",
 	[376208] = {"info","long"},
+	[376292] = "info",
 	[376325] = "underyou",
 	[377405] = "alert",
+	[1330606] = "alarm",
 })
 
 BigWigs:AddColors("Uldaman: Legacy of Tyr Trash", {
