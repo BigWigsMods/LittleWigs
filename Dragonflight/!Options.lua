@@ -1135,19 +1135,21 @@ BigWigs:AddSounds("Sentinel Talondras", {
 })
 
 BigWigs:AddColors("Emberon", {
-	[368990] = "cyan",
+	[368990] = {"cyan","green"},
 	[369038] = "green",
 	[369043] = "green",
-	[369061] = "purple",
+	[369061] = {"blue","purple"},
 	[369110] = "orange",
+	[1330252] = {"blue","orange"},
 })
 
 BigWigs:AddSounds("Emberon", {
-	[368990] = "long",
+	[368990] = {"info","long"},
 	[369038] = "info",
 	[369043] = "info",
 	[369061] = "alarm",
 	[369110] = "alert",
+	[1330252] = "alert",
 })
 
 BigWigs:AddColors("Chrono-Lord Deios", {
