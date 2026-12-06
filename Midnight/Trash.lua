@@ -2,7 +2,7 @@
 -- Module Declaration
 --
 
-local mod, CL = BigWigs:NewBoss("Common Trash", {2813, 2825, 2859, 2923, 2993, 2521, 1877, 1762}) -- S2 dungeons
+local mod, CL = BigWigs:NewBoss("Common Trash", {1762,1877,2521,2813,2825,2859,2923,2993, 725,1195,1841,2284,2451,2811,2874,3062}) -- S2 dungeons, S3 dungeons
 if not mod then return end
 mod:SetTrashModule(true)
 mod:SetUsesRangeChecks(true)
