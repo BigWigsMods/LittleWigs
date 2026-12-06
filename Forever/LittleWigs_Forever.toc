@@ -19,4 +19,8 @@
 ## Dependencies: BigWigs
 
 ## X-Category: Party
+## X-BigWigs-LoadOn-InstanceId: 229 [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot]
 
+!Locales\[TextLocale].lua [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot][AllowLoadTextLocale deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW]
+BlackrockSpire\PyroguardEmberseer.lua [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot]
+!Options.lua [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot]
