@@ -11,10 +11,10 @@ mod:SetRespawnTime(30)
 -- Locals
 --
 
-local hulkingFragmentCount = 1
-local devouringEntropyCount = 1 -- XXX remove in 12.2
 local unstableVoidEssenceCount = 1
+local hulkingFragmentCount = 1
 local voidRayCount = 1
+local devouringEntropyCount = 1 -- XXX remove in 12.2
 local count24 = 1 -- XXX remove in 12.2
 local activeBars = {}
 local backupBars = {}
@@ -25,13 +25,13 @@ local backupBars = {}
 
 if BigWigsLoader.isNext then
 	mod:SetRenames({
-		[1280106] = {1280106}, -- Hulking Fragment
-		[1332555] = {1332555}, -- Void Ray
 		[1215067] = { -- Unstable Void Essence (Bouncing Ball)
 			CL.bouncing_ball, CL.incoming:format(CL.bouncing_ball),
 			notes = {CL.generalNote, CL.messageCastStartNote},
 			original = {1215067, CL.incoming:format(mod:SpellName(1215067))}
 		},
+		[1280106] = {1280106}, -- Hulking Fragment
+		[1332555] = {1332555}, -- Void Ray
 	})
 else -- XXX remove in 12.2
 	mod:SetRenames({
@@ -76,9 +76,9 @@ end
 if BigWigsLoader.isNext then
 	function mod:GetOptions()
 		return {
+			1215067, -- Unstable Void Essence
 			1280106, -- Hulking Fragment
 			1332555, -- Void Ray
-			1215067, -- Unstable Void Essence
 		}
 	end
 else -- XXX remove in 12.2
@@ -93,10 +93,10 @@ end
 
 mod:UseCustomTimers(true)
 function mod:OnEncounterStart()
-	hulkingFragmentCount = 1
-	devouringEntropyCount = 1
 	unstableVoidEssenceCount = 1
+	hulkingFragmentCount = 1
 	voidRayCount = 1
+	devouringEntropyCount = 1
 	count24 = 1
 	activeBars = {}
 	backupBars = {}
@@ -133,12 +133,12 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 		-- HF: 18s
 		-- XXX Normal same as Mythic but also with fake pre-12.2 initial timers: 7s HF, 13s DE, 16s UVE + 2s VR follow-ups
 		if self:Normal() and (duration == 7 or duration == 13 or duration == 2) then return end -- broken/fake timers
-		if duration == 28 or duration == 15 or duration == 6 then -- Void Ray
-			barInfo = self:VoidRayTimeline(eventInfo)
+		if duration == 16 or duration == 24 or duration == 3 then -- Unstable Void Essence
+			barInfo = self:UnstableVoidEssenceTimeline(eventInfo)
 		elseif duration == 18 or duration == 14 or duration == 23 then -- Hulking Fragment
 			barInfo = self:HulkingFragmentTimeline(eventInfo)
-		elseif duration == 16 or duration == 24 or duration == 3 then -- Unstable Void Essence
-			barInfo = self:UnstableVoidEssenceTimeline(eventInfo)
+		elseif duration == 28 or duration == 15 or duration == 6 then -- Void Ray
+			barInfo = self:VoidRayTimeline(eventInfo)
 		elseif not self:IsWiping() then
 			self:ErrorForTimelineEvent(eventInfo)
 			backupBars[eventInfo.id] = true
@@ -237,16 +237,18 @@ end
 -- Timeline Ability Handlers
 --
 
-function mod:VoidRayTimeline(eventInfo)
-	local barText = CL.count:format(self:GetRename(1332555), voidRayCount)
-	self:CDBar(1332555, eventInfo.duration, barText, nil, eventInfo.id)
-	voidRayCount = voidRayCount + 1
+function mod:UnstableVoidEssenceTimeline(eventInfo) -- Bouncing Ball
+	local barText = CL.count:format(self:GetRename(1215067), unstableVoidEssenceCount)
+	local messageText = CL.count:format(self:GetRename(1215067, 2), unstableVoidEssenceCount)
+	self:CDBar(1215067, eventInfo.duration, barText, nil, eventInfo.id)
+	unstableVoidEssenceCount = unstableVoidEssenceCount + 1
 	return {
 		msg = barText,
-		key = 1332555,
+		key = 1215067,
 		callback = function()
-			self:Message(1332555, "yellow", barText)
-			self:PlaySound(1332555, "alert")
+			self:StopBlizzMessages(1)
+			self:Message(1215067, "red", messageText)
+			self:PlaySound(1215067, "info")
 		end
 	}
 end
@@ -265,7 +267,21 @@ function mod:HulkingFragmentTimeline(eventInfo) -- Hulking Fragment
 	}
 end
 
-do
+function mod:VoidRayTimeline(eventInfo) -- Void Ray
+	local barText = CL.count:format(self:GetRename(1332555), voidRayCount)
+	self:CDBar(1332555, eventInfo.duration, barText, nil, eventInfo.id)
+	voidRayCount = voidRayCount + 1
+	return {
+		msg = barText,
+		key = 1332555,
+		callback = function()
+			self:Message(1332555, "yellow", barText)
+			self:PlaySound(1332555, "alert")
+		end
+	}
+end
+
+do -- XXX remove in 12.2
 	local function IfOnMe(self)
 		self:PlaySound(1215893, "warning", nil, self:UnitName("player")) -- Debuff was demoted from being a PA
 	end
@@ -281,20 +297,4 @@ do
 			end
 		}
 	end
-end
-
-function mod:UnstableVoidEssenceTimeline(eventInfo) -- Bouncing Ball
-	local barText = CL.count:format(self:GetRename(1215067), unstableVoidEssenceCount)
-	local messageText = CL.count:format(self:GetRename(1215067, 2), unstableVoidEssenceCount)
-	self:CDBar(1215067, eventInfo.duration, barText, nil, eventInfo.id)
-	unstableVoidEssenceCount = unstableVoidEssenceCount + 1
-	return {
-		msg = barText,
-		key = 1215067,
-		callback = function()
-			self:StopBlizzMessages(1)
-			self:Message(1215067, "red", messageText)
-			self:PlaySound(1215067, "info")
-		end
-	}
 end
