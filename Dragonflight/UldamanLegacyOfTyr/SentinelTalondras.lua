@@ -58,6 +58,310 @@ function mod:OnEngage()
 end
 
 --------------------------------------------------------------------------------
+-- Midnight Locals
+--
+
+local resonatingOrbCount = 1
+local shatteredDefenseCount = 1
+local radiantEjectionCount = 1
+local unstablePowerCount = 1
+local crushingStompCount = 1
+local activeBars = {}
+local backupBars = {}
+local canceledBars = {} -- [spellID] = {remaining, duration}
+local resuming = 0 -- number of canceled events that are still expected to resume
+local won = false -- Shattered Defense can also be applied after win
+local timelineSpellHandlers = {
+	[372623] = "ResonatingOrbTimeline",
+	[1329833] = "RadiantEjectionTimeline",
+	[1329758] = "UnstablePowerTimeline",
+	[372701] = "CrushingStompTimeline",
+}
+
+--------------------------------------------------------------------------------
+-- Midnight Renames
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	mod:SetRenames({
+		[372623] = {372623}, -- Resonating Orbs
+		[1329756] = {1329756, CL.onboss:format(mod:SpellName(1329756)), notes = {CL.generalNote, CL.timerNote}, original = {1329756, CL.onboss:format(mod:SpellName(1329756))}}, -- Shattered Defense
+		[1329833] = {1329833, CL.you:format(mod:SpellName(1329833)), notes = {CL.generalNote, CL.messageOnYouNote}, original = {1329833, CL.you:format(mod:SpellName(1329833))}}, -- Radiant Ejection
+		[1329758] = {1329758}, -- Unstable Power
+		[372701] = {372701}, -- Crushing Stomp
+	})
+end
+
+--------------------------------------------------------------------------------
+-- Midnight Auras
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	mod:SetAuraData({
+		{372652, soundOnApplied = "warning", tip = CL.debuffFailureMoveFromCastNote:format(mod:SpellName(372623))}, -- Resonating Orbs
+		{1329831, tip = CL.debuffTargetedNote:format(mod:SpellName(1329833))}, -- Radiant Ejection
+		{1329847, tip = CL.debuffDotAfterCastNote:format(mod:SpellName(1329833))}, -- Radiant Ejection
+	})
+end
+
+--------------------------------------------------------------------------------
+-- Midnight Initialization
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	function mod:GetOptions()
+		return {
+			372623, -- Resonating Orbs
+			1329756, -- Shattered Defense
+			1329833, -- Radiant Ejection
+			1329758, -- Unstable Power
+			372701, -- Crushing Stomp
+		}
+	end
+
+	function mod:OnBossEnable()
+	end
+
+	mod:UseCustomTimers(true)
+	function mod:OnEncounterStart()
+		resonatingOrbCount = 1
+		shatteredDefenseCount = 1
+		radiantEjectionCount = 1
+		unstablePowerCount = 1
+		crushingStompCount = 1
+		activeBars = {}
+		backupBars = {}
+		canceledBars = {}
+		resuming = 0
+		won = false
+		if self:ShouldShowBars() then
+			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
+			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
+			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
+		end
+	end
+
+	function mod:OnWin()
+		won = true
+	end
+
+	function mod:OnBossDisable()
+		for eventID in next, backupBars do
+			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+		end
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Timeline Event Handlers
+--
+
+function mod:GetResumedSpell(eventInfo)
+	local closestKey, minDiff
+	for key, canceledBar in pairs(canceledBars) do
+		local diff = math.abs(canceledBar.remaining - eventInfo.duration)
+		if not minDiff or diff < minDiff then
+			minDiff, closestKey = diff, key
+		end
+	end
+	if closestKey and minDiff < 0.5 then
+		local duration = canceledBars[closestKey].duration
+		canceledBars[closestKey] = nil
+		return closestKey, duration
+	end
+end
+
+function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
+	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
+	local duration = self:RoundNumber(eventInfo.duration, 0)
+	local barInfo
+	local resumedSpell, resumedDuration
+	if resuming > 0 and not self:IsWiping() then -- a canceled event was re-added
+		resumedSpell, resumedDuration = self:GetResumedSpell(eventInfo)
+	end
+	-- initial: RO 6s, RE 13s, UP 23s
+	-- repeating cycle (after UP): CS 20s->27s, RO 30s, RE 37s, UP 57s
+	if resumedSpell then -- best effort, the duration of a resumed event is not a canonical value
+		resuming = resuming - 1
+		barInfo = self[timelineSpellHandlers[resumedSpell]](self, eventInfo, resumedDuration)
+	elseif duration == 6 or (duration == 30 and not self:IsWiping()) then -- Resonating Orbs
+		barInfo = self:ResonatingOrbTimeline(eventInfo)
+	elseif duration == 13 or duration == 37 then -- Radiant Ejection
+		barInfo = self:RadiantEjectionTimeline(eventInfo)
+	elseif duration == 23 or duration == 57 then -- Unstable Power
+		barInfo = self:UnstablePowerTimeline(eventInfo)
+	elseif duration == 20 or duration == 27 then -- Crushing Stomp
+		barInfo = self:CrushingStompTimeline(eventInfo)
+	elseif not self:IsWiping() then
+		self:ErrorForTimelineEvent(eventInfo)
+		backupBars[eventInfo.id] = true
+		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
+		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
+		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
+			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
+		end
+	end
+	if barInfo then
+		activeBars[eventInfo.id] = barInfo
+	end
+end
+
+function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
+	local barInfo = activeBars[eventID]
+	if barInfo then
+		local state = C_EncounterTimeline.GetEventState(eventID)
+		if state == 0 then -- Active
+			self:ResumeBar(barInfo.key, barInfo.msg)
+		elseif state == 1 then -- Paused
+			self:PauseBar(barInfo.key, barInfo.msg)
+		elseif state == 2 then -- Finished
+			self:StopBar(barInfo.msg)
+			activeBars[eventID] = nil
+			if barInfo.callback then
+				barInfo.callback()
+			end
+		elseif state == 3 then -- Canceled
+			-- Shattered Defense stuns the boss for 10s, which cancels the pending timeline
+			-- events. in 10s they will be re-added with the time they had left when they
+			-- were canceled, so we store the remaining time left for later.
+			self:StopBar(barInfo.msg)
+			activeBars[eventID] = nil
+			if not self:IsWiping() and not won then
+				canceledBars[barInfo.key] = {remaining = barInfo.expirationTime - GetTime(), duration = barInfo.duration}
+				resuming = resuming + 1
+				if barInfo.cancelCallback then
+					barInfo.cancelCallback()
+				end
+				if resuming == 1 then -- several events are canceled at once, only alert once
+					self:Message(1329756, "green", CL.count:format(self:GetRename(1329756), shatteredDefenseCount)) -- Shattered Defense
+					self:Bar(1329756, 10, self:GetRename(1329756, 2))
+					shatteredDefenseCount = shatteredDefenseCount + 1
+					self:PlaySound(1329756, "info")
+				end
+			end
+		end
+	elseif backupBars[eventID] then
+		local newState = C_EncounterTimeline.GetEventState(eventID)
+		if newState == 0 then -- Enum.EncounterTimelineEventState.Active
+			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
+		elseif newState == 1 then -- Enum.EncounterTimelineEventState.Paused
+			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
+		else -- Canceled / Finished
+			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+		end
+	end
+end
+
+function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
+	local barInfo = activeBars[eventID]
+	if barInfo then
+		self:StopBar(barInfo.msg)
+		activeBars[eventID] = nil
+	elseif backupBars[eventID] then
+		backupBars[eventID] = nil
+		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Timeline Ability Handlers
+--
+
+function mod:ResonatingOrbTimeline(eventInfo, maxDuration) -- Resonating Orbs
+	local barText = CL.count:format(self:GetRename(372623), resonatingOrbCount)
+	if maxDuration then
+		self:CDBar(372623, {eventInfo.duration, maxDuration}, barText, nil, eventInfo.id)
+	else
+		self:CDBar(372623, eventInfo.duration, barText, nil, eventInfo.id)
+	end
+	resonatingOrbCount = resonatingOrbCount + 1
+	return {
+		msg = barText,
+		key = 372623,
+		duration = eventInfo.duration,
+		expirationTime = GetTime() + eventInfo.duration,
+		cancelCallback = function()
+			resonatingOrbCount = resonatingOrbCount - 1
+		end,
+		callback = function()
+			self:Message(372623, "cyan", barText)
+			self:PlaySound(372623, "info")
+		end
+	}
+end
+
+function mod:RadiantEjectionTimeline(eventInfo, maxDuration) -- Radiant Ejection
+	local barText = CL.count:format(self:GetRename(1329833), radiantEjectionCount)
+	if maxDuration then
+		self:CDBar(1329833, {eventInfo.duration, maxDuration}, barText, nil, eventInfo.id)
+	else
+		self:CDBar(1329833, eventInfo.duration, barText, nil, eventInfo.id)
+	end
+	radiantEjectionCount = radiantEjectionCount + 1
+	return {
+		msg = barText,
+		key = 1329833,
+		duration = eventInfo.duration,
+		expirationTime = GetTime() + eventInfo.duration,
+		cancelCallback = function()
+			radiantEjectionCount = radiantEjectionCount - 1
+		end,
+		callback = function()
+			self:PersonalMessageFromBlizzMessage(1329833, 1, false, self:GetRename(1329833, 2))
+			self:Message(1329833, "red", barText)
+			self:PlaySound(1329833, "alarm")
+		end
+	}
+end
+
+function mod:UnstablePowerTimeline(eventInfo, maxDuration) -- Unstable Power
+	local barText = CL.count:format(self:GetRename(1329758), unstablePowerCount)
+	if maxDuration then
+		self:CDBar(1329758, {eventInfo.duration, maxDuration}, barText, nil, eventInfo.id)
+	else
+		self:CDBar(1329758, eventInfo.duration, barText, nil, eventInfo.id)
+	end
+	unstablePowerCount = unstablePowerCount + 1
+	return {
+		msg = barText,
+		key = 1329758,
+		duration = eventInfo.duration,
+		expirationTime = GetTime() + eventInfo.duration,
+		cancelCallback = function()
+			unstablePowerCount = unstablePowerCount - 1
+		end,
+		callback = function()
+			self:StopBlizzMessages(1)
+			self:Message(1329758, "yellow", barText)
+			self:PlaySound(1329758, "long")
+		end
+	}
+end
+
+function mod:CrushingStompTimeline(eventInfo, maxDuration) -- Crushing Stomp
+	local barText = CL.count:format(self:GetRename(372701), crushingStompCount)
+	if maxDuration then
+		self:CDBar(372701, {eventInfo.duration, maxDuration}, barText, nil, eventInfo.id)
+	else
+		self:CDBar(372701, eventInfo.duration, barText, nil, eventInfo.id)
+	end
+	crushingStompCount = crushingStompCount + 1
+	return {
+		msg = barText,
+		key = 372701,
+		duration = eventInfo.duration,
+		expirationTime = GetTime() + eventInfo.duration,
+		cancelCallback = function()
+			crushingStompCount = crushingStompCount - 1
+		end,
+		callback = function()
+			self:Message(372701, "orange", barText)
+			self:PlaySound(372701, "alarm")
+		end
+	}
+end
+
+--------------------------------------------------------------------------------
 -- Event Handlers
 --
 
@@ -66,7 +370,6 @@ function mod:UNIT_POWER_UPDATE(_, unit)
 	-- you can actually stun the boss to reset her energy with player abilities as well.
 	if not titanicEmpowermentActive and UnitPower(unit) == 0 then
 		self:Message(372719, "green", CL.interrupted:format(self:SpellName(372719))) -- Titanic Empowerment Interrupted
-		self:PlaySound(372719, "info")
 		-- energy gain is paused for 3s out of the 5.5s while stunned
 		if not self:Normal() then
 			-- 3s pause + 25s energy gain + 5s cast + .6 delay
@@ -83,6 +386,7 @@ function mod:UNIT_POWER_UPDATE(_, unit)
 		if self:BarTimeLeft(372623) < 5.5 then -- Resonating Orb
 			self:CDBar(372623, {5.5, 26.7})
 		end
+		self:PlaySound(372719, "info")
 	end
 end
 
@@ -123,7 +427,6 @@ end
 
 function mod:TitanicEmpowerment(args)
 	self:Message(args.spellId, "orange", CL.casting:format(args.spellName))
-	self:PlaySound(args.spellId, "warning")
 	-- correct the bar
 	self:Bar(args.spellId, {5, lastTitanicEmpowermentCooldown})
 	-- 5s cast, abilities can't happen while casting
@@ -136,13 +439,14 @@ function mod:TitanicEmpowerment(args)
 	if self:BarTimeLeft(372623) < 5 then -- Resonating Orb
 		self:CDBar(372623, {5, 26.7})
 	end
+	self:PlaySound(args.spellId, "warning")
 end
 
 function mod:TitanicEmpowermentApplied(args)
 	titanicEmpowermentActive = true
 	self:Message(args.spellId, "red", CL.onboss:format(args.spellName))
-	self:PlaySound(args.spellId, "long")
 	self:Bar(args.spellId, 30, CL.onboss:format(args.spellName))
+	self:PlaySound(args.spellId, "long")
 end
 
 do
@@ -155,12 +459,12 @@ do
 
 	function mod:ResonatingOrbApplied(args)
 		playerList[#playerList + 1] = args.destName
-		self:TargetsMessage(372623, "yellow", playerList, 2)
-		self:PlaySound(372623, "alert", nil, playerList)
+		self:TargetsMessage(372623, "cyan", playerList, 2)
 		if self:Me(args.destGUID) then
 			self:Say(372623, nil, nil, "Resonating Orb")
 			self:SayCountdown(372623, 5)
 		end
+		self:PlaySound(372623, "alert", nil, playerList)
 	end
 
 	function mod:ResonatingOrbRemoved(args)
@@ -172,17 +476,17 @@ end
 
 function mod:CrushingStomp(args)
 	self:Message(args.spellId, "orange")
-	self:PlaySound(args.spellId, "alarm")
 	self:CDBar(args.spellId, 12.1)
+	self:PlaySound(args.spellId, "alarm")
 end
 
 function mod:EarthenShardsApplied(args)
-	if not self:Tank() and (self:Healer() or self:Me(args.destGUID)) then
-		self:TargetMessage(args.spellId, "red", args.destName)
-		self:PlaySound(args.spellId, "alert", nil, args.destName)
-	end
 	if self:Healer() then
 		-- mostly noise, so scope the bar to just healers
 		self:CDBar(args.spellId, 9.7)
+	end
+	if not self:Tank() and (self:Healer() or self:Me(args.destGUID)) then
+		self:TargetMessage(args.spellId, "red", args.destName)
+		self:PlaySound(args.spellId, "alert", nil, args.destName)
 	end
 end

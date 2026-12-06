@@ -1114,18 +1114,24 @@ BigWigs:AddSounds("Bromach", {
 
 BigWigs:AddColors("Sentinel Talondras", {
 	[372600] = {"green","red","yellow"},
-	[372623] = {"blue","yellow"},
+	[372623] = {"blue","cyan"},
 	[372701] = "orange",
 	[372718] = {"blue","red"},
 	[372719] = {"green","orange","red"},
+	[1329756] = "green",
+	[1329758] = "yellow",
+	[1329833] = {"blue","red"},
 })
 
 BigWigs:AddSounds("Sentinel Talondras", {
 	[372600] = {"info","long"},
-	[372623] = "alert",
+	[372623] = {"alert","info"},
 	[372701] = "alarm",
 	[372718] = "alert",
 	[372719] = {"info","long","warning"},
+	[1329756] = "info",
+	[1329758] = "long",
+	[1329833] = "alarm",
 })
 
 BigWigs:AddColors("Emberon", {
