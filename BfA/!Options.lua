@@ -1562,16 +1562,20 @@ BigWigs:AddSounds("Tol Dagor Trash", {
 
 BigWigs:AddColors("Elder Leaxa", {
 	[260879] = "red",
-	[260894] = "orange",
+	[260894] = "yellow",
 	[264603] = "cyan",
-	[264757] = "yellow",
+	[264747] = "orange",
+	[264757] = "orange",
+	[1328533] = {"blue","yellow"},
 })
 
 BigWigs:AddSounds("Elder Leaxa", {
 	[260879] = "alert",
 	[260894] = "alarm",
 	[264603] = "long",
+	[264747] = "alarm",
 	[264757] = "alarm",
+	[1328533] = "info",
 })
 
 BigWigs:AddColors("Cragmaw the Infested", {
