@@ -133,9 +133,9 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 		barInfo = self:IronSpikesTimeline(eventInfo)
 	elseif duration == 14 or (duration == 39 and count39 > 1) then -- Endless Torment
 		barInfo = self:EndlessTormentTimeline(eventInfo)
-	elseif duration == 20 or duration == 33 then -- Agonize
+	elseif duration == 28 or duration == 20 or duration == 33 then -- Agonize
 		barInfo = self:AgonizeTimeline(eventInfo)
-	elseif duration == 64 or duration == 39 then -- Rite of Supremacy
+	elseif duration == 39 or duration == 64 then -- Rite of Supremacy
 		barInfo = self:RiteOfSupremacyTimeline(eventInfo)
 	elseif not self:IsWiping() then
 		self:ErrorForTimelineEvent(eventInfo)
