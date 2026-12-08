@@ -504,11 +504,19 @@ BigWigs:AddSounds("Corborus", {
 BigWigs:AddColors("Slabhide", {
 	[80801] = "blue",
 	[92265] = "red",
+	[1323140] = "orange",
+	[1324993] = {"blue","red"},
+	[1326268] = "yellow",
+	[1329822] = "purple",
 })
 
 BigWigs:AddSounds("Slabhide", {
 	[80801] = "alarm",
 	[92265] = "alert",
+	[1323140] = "alarm",
+	[1324993] = "alert",
+	[1326268] = "long",
+	[1329822] = "alarm",
 })
 
 BigWigs:AddColors("Ozruk", {
