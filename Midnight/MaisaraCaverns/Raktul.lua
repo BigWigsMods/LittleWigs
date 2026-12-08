@@ -41,6 +41,9 @@ mod:SetAuraData({
 	{1252777, tip = CL.debuffAddsCast:format(mod:SpellName(-33914))}, -- Soulbind
 	{1252816, soundOnApplied = "underyou", tip = CL.debuffUnderYouNote}, -- Chill of Death
 	{1253779, soundOnApplied = "underyou", tip = CL.debuffUnderYouNote}, -- Spectral Decay
+	{1266188, tip = CL.debuffUnderYouNote}, -- Shadow Realm
+	{1255629, header = 251674}, -- Spectral Residue (Malignant Soul)
+	{1254043, tip = CL.debuffFailureInterruptNote:format(mod:SpellName(1254010))}, -- Eternal Suffering (Malignant Soul)
 })
 
 --------------------------------------------------------------------------------
