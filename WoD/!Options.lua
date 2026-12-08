@@ -221,21 +221,29 @@ BigWigs:AddSounds("Grimrail Depot Trash", {
 
 BigWigs:AddColors("Fleshrender Nok'gar", {
 	[164426] = {"green","orange"},
-	[164632] = "red",
+	[164632] = "yellow",
+	[164635] = "yellow",
 	[164734] = "yellow",
 	[164835] = "yellow",
 	[164837] = {"blue","red"},
 	[166923] = "yellow",
-	["stages"] = {"cyan","yellow"},
+	[1321891] = "purple",
+	[1321893] = "orange",
+	[1321898] = "red",
+	["stages"] = "cyan",
 })
 
 BigWigs:AddSounds("Fleshrender Nok'gar", {
 	[164426] = {"info","warning"},
 	[164632] = "long",
+	[164635] = "long",
 	[164734] = "alarm",
 	[164835] = {"alert","warning"},
 	[164837] = "alert",
 	[166923] = "alert",
+	[1321891] = "alert",
+	[1321893] = "alarm",
+	[1321898] = "alert",
 	["stages"] = {"info","long"},
 })
 
