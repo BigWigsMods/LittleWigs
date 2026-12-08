@@ -1579,12 +1579,14 @@ BigWigs:AddSounds("Elder Leaxa", {
 })
 
 BigWigs:AddColors("Cragmaw the Infested", {
+	[260290] = "yellow",
 	[260292] = "yellow",
 	[260333] = "orange",
 	[260793] = "purple",
 })
 
 BigWigs:AddSounds("Cragmaw the Infested", {
+	[260290] = "alert",
 	[260292] = "alert",
 	[260333] = "long",
 	[260793] = "alarm",
