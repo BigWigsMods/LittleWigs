@@ -543,10 +543,20 @@ BigWigs:AddSounds("Ozruk", {
 BigWigs:AddColors("High Priestess Azil", {
 	[79050] = "red",
 	[79345] = {"blue","yellow"},
+	[1323323] = {"blue","red"},
+	[1323532] = "orange",
+	[1323573] = "yellow",
+	[1323672] = "cyan",
+	[1323704] = "yellow",
 })
 
 BigWigs:AddSounds("High Priestess Azil", {
 	[79050] = "alert",
+	[1323323] = "info",
+	[1323532] = "alarm",
+	[1323573] = "alert",
+	[1323672] = "long",
+	[1323704] = "alert",
 })
 
 BigWigs:AddColors("Lady Naz'jar", {
