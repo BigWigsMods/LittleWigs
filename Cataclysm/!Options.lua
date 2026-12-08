@@ -485,11 +485,19 @@ BigWigs:AddSounds("Lord Godfrey", {
 
 BigWigs:AddColors("Corborus", {
 	[86881] = "blue",
+	[1228449] = {"blue","red"},
+	[1229316] = "orange",
+	[1229342] = "yellow",
+	[1326174] = "purple",
 	["burrow"] = {"red","yellow"},
 })
 
 BigWigs:AddSounds("Corborus", {
 	[86881] = "alarm",
+	[1228449] = "alarm",
+	[1229316] = "alarm",
+	[1229342] = "long",
+	[1326174] = "alert",
 	["burrow"] = "info",
 })
 
