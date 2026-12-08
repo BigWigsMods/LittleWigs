@@ -256,6 +256,11 @@ BigWigs:AddColors("Grimrail Enforcers", {
 	[163705] = "yellow",
 	[163740] = {"blue","yellow"},
 	[165152] = "red",
+	[1321947] = "purple",
+	[1321957] = "orange",
+	[1322002] = "cyan",
+	[1322108] = "red",
+	[1327301] = "yellow",
 })
 
 BigWigs:AddSounds("Grimrail Enforcers", {
@@ -267,6 +272,11 @@ BigWigs:AddSounds("Grimrail Enforcers", {
 	[163705] = "warning",
 	[163740] = "alert",
 	[165152] = "alarm",
+	[1321947] = "alert",
+	[1321957] = "alarm",
+	[1322002] = "long",
+	[1322108] = "alert",
+	[1327301] = "info",
 })
 
 BigWigs:AddColors("Oshir", {

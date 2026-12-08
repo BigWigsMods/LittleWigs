@@ -75,6 +75,224 @@ function mod:OnEngage()
 end
 
 --------------------------------------------------------------------------------
+-- Midnight Locals
+--
+
+local flamingSlashCount = 1
+local burningBladeCount = 1
+local bombsquadCount = 1
+local bloodTeleportCount = 1
+local activeBars = {}
+local backupBars = {}
+
+--------------------------------------------------------------------------------
+-- Midnight Renames
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	mod:SetRenames({
+		[1321957] = {1321957}, -- Flaming Slash
+		[1321947] = {1321947}, -- Burning Blade
+		[1322002] = {1322002}, -- Bombsquad
+		[1327301] = {1327301}, -- Blood Teleport
+		[1322108] = {CL.casting:format(CL.shield)}, -- Sanguine Sphere
+	})
+end
+
+--------------------------------------------------------------------------------
+-- Midnight Auras
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	mod:SetAuraData({
+		{1321957, tip = CL.debuffTargetedNote:format(mod:SpellName(1321957))}, -- Flaming Slash
+		{1321995, header = 80875, tip = CL.debuffTargetedNote:format(mod:SpellName(1321995))}, -- Targeted Destruction (Bombsquad)
+		{163740, soundOnAppliedDose = "none", tip = CL.debuffDotAfterCastNote:format(mod:SpellName(163740))}, -- Tainted Blood
+	})
+end
+
+--------------------------------------------------------------------------------
+-- Midnight Initialization
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	function mod:GetOptions()
+		return {
+			1321957, -- Flaming Slash
+			1321947, -- Burning Blade
+			1322002, -- Bombsquad
+			1327301, -- Blood Teleport
+			1322108, -- Sanguine Sphere
+		}
+	end
+
+	function mod:OnBossEnable()
+	end
+
+	mod:UseCustomTimers(true)
+	function mod:OnEncounterStart()
+		flamingSlashCount = 1
+		burningBladeCount = 1
+		bombsquadCount = 1
+		bloodTeleportCount = 1
+		activeBars = {}
+		backupBars = {}
+		if self:ShouldShowBars() then
+			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
+			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
+			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
+			self:SendMessage("BigWigs_BlockBlizzMessages")
+			self:RegisterEvent("ENCOUNTER_WARNING")
+		end
+	end
+
+	function mod:OnBossDisable()
+		for eventID in next, backupBars do
+			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+		end
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Timeline Event Handlers
+--
+
+function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
+	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
+	local duration = self:RoundNumber(eventInfo.duration, 0)
+	local barInfo
+	-- repeating cycle (50s): FS 5s, BB 18s, BS 24s, BT 34s
+	if duration == 5 then -- Flaming Slash
+		barInfo = self:FlamingSlashTimeline(eventInfo)
+	elseif duration == 18 then -- Burning Blade
+		barInfo = self:BurningBladeTimeline(eventInfo)
+	elseif duration == 24 then -- Bombsquad
+		barInfo = self:BombsquadTimeline(eventInfo)
+	elseif duration == 34 then -- Blood Teleport
+		barInfo = self:BloodTeleportTimeline(eventInfo)
+	elseif not self:IsWiping() then
+		self:ErrorForTimelineEvent(eventInfo)
+		backupBars[eventInfo.id] = true
+		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
+		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
+		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
+			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
+		end
+	end
+	if barInfo then
+		activeBars[eventInfo.id] = barInfo
+	end
+end
+
+function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
+	local barInfo = activeBars[eventID]
+	if barInfo then
+		local state = C_EncounterTimeline.GetEventState(eventID)
+		if state == 0 then -- Active
+			self:ResumeBar(barInfo.key, barInfo.msg)
+		elseif state == 1 then -- Paused
+			self:PauseBar(barInfo.key, barInfo.msg)
+		elseif state == 2 then -- Finished
+			self:StopBar(barInfo.msg)
+			if barInfo.callback then
+				barInfo.callback()
+			end
+			activeBars[eventID] = nil
+		elseif state == 3 then -- Canceled
+			self:StopBar(barInfo.msg)
+			activeBars[eventID] = nil
+		end
+	elseif backupBars[eventID] then
+		local newState = C_EncounterTimeline.GetEventState(eventID)
+		if newState == 0 then -- Enum.EncounterTimelineEventState.Active
+			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
+		elseif newState == 1 then -- Enum.EncounterTimelineEventState.Paused
+			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
+		else -- Canceled / Finished
+			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+		end
+	end
+end
+
+function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
+	local barInfo = activeBars[eventID]
+	if barInfo then
+		self:StopBar(barInfo.msg)
+		activeBars[eventID] = nil
+	elseif backupBars[eventID] then
+		backupBars[eventID] = nil
+		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Timeline Ability Handlers
+--
+
+function mod:ENCOUNTER_WARNING(_, info)
+	if info.severity == 2 then -- Sanguine Sphere
+		self:Message(1322108, "red")
+		self:PlaySound(1322108, "alert")
+	end
+end
+
+function mod:FlamingSlashTimeline(eventInfo) -- Flaming Slash
+	local barText = CL.count:format(self:GetRename(1321957), flamingSlashCount)
+	self:CDBar(1321957, eventInfo.duration, barText, nil, eventInfo.id)
+	flamingSlashCount = flamingSlashCount + 1
+	return {
+		msg = barText,
+		key = 1321957,
+		callback = function()
+			self:Message(1321957, "orange", barText)
+			self:PlaySound(1321957, "alarm")
+		end
+	}
+end
+
+function mod:BurningBladeTimeline(eventInfo) -- Burning Blade
+	local barText = CL.count:format(self:GetRename(1321947), burningBladeCount)
+	self:CDBar(1321947, eventInfo.duration, barText, nil, eventInfo.id)
+	burningBladeCount = burningBladeCount + 1
+	return {
+		msg = barText,
+		key = 1321947,
+		callback = function()
+			self:Message(1321947, "purple", barText)
+			self:PlaySound(1321947, "alert")
+		end
+	}
+end
+
+function mod:BombsquadTimeline(eventInfo) -- Bombsquad
+	local barText = CL.count:format(self:GetRename(1322002), bombsquadCount)
+	self:CDBar(1322002, eventInfo.duration, barText, nil, eventInfo.id)
+	bombsquadCount = bombsquadCount + 1
+	return {
+		msg = barText,
+		key = 1322002,
+		callback = function()
+			self:Message(1322002, "cyan", barText)
+			self:PlaySound(1322002, "long")
+		end
+	}
+end
+
+function mod:BloodTeleportTimeline(eventInfo) -- Blood Teleport
+	local barText = CL.count:format(self:GetRename(1327301), bloodTeleportCount)
+	self:CDBar(1327301, eventInfo.duration, barText, nil, eventInfo.id)
+	bloodTeleportCount = bloodTeleportCount + 1
+	return {
+		msg = barText,
+		key = 1327301,
+		callback = function()
+			self:Message(1327301, "yellow", barText)
+			self:PlaySound(1327301, "info")
+		end
+	}
+end
+
+--------------------------------------------------------------------------------
 -- Event Handlers
 --
 
