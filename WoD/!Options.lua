@@ -302,15 +302,25 @@ BigWigs:AddSounds("Oshir", {
 BigWigs:AddColors("Skulloc", {
 	[168227] = "orange",
 	[168348] = {"blue","red"},
+	[168927] = "cyan",
 	[168929] = {"green","yellow"},
 	[168965] = "orange",
+	[1322510] = "blue",
+	[1322566] = "purple",
+	[1324696] = "yellow",
+	[1327396] = "orange",
 })
 
 BigWigs:AddSounds("Skulloc", {
 	[168227] = "long",
 	[168348] = {"alert","warning"},
+	[168927] = "long",
 	[168929] = {"alert","info"},
 	[168965] = "alert",
+	[1322510] = "info",
+	[1322566] = "alert",
+	[1324696] = "alert",
+	[1327396] = "alarm",
 })
 
 BigWigs:AddColors("Iron Docks Trash", {
