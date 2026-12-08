@@ -283,12 +283,20 @@ BigWigs:AddColors("Oshir", {
 	[161256] = "orange",
 	[162415] = {"blue","green","red"},
 	[178124] = "yellow",
+	[1322330] = "yellow",
+	[1322377] = "cyan",
+	[1327307] = {"blue","red"},
+	[1327315] = "orange",
 })
 
 BigWigs:AddSounds("Oshir", {
 	[161256] = "alarm",
 	[162415] = {"info","long"},
 	[178124] = "alert",
+	[1322330] = "alert",
+	[1322377] = "info",
+	[1327307] = "alarm",
+	[1327315] = "alarm",
 })
 
 BigWigs:AddColors("Skulloc", {
