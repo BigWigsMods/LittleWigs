@@ -1615,14 +1615,20 @@ BigWigs:AddSounds("Sporecaller Zancha", {
 BigWigs:AddColors("Unbound Abomination", {
 	[269301] = {"blue","orange"},
 	[269310] = "green",
+	[269842] = "red",
 	[269843] = "red",
+	[1331874] = "green",
+	[1331889] = "yellow",
 	["stages"] = {"cyan","yellow"},
 })
 
 BigWigs:AddSounds("Unbound Abomination", {
 	[269301] = {"alarm","warning"},
 	[269310] = "long",
+	[269842] = "warning",
 	[269843] = "warning",
+	[1331874] = "long",
+	[1331889] = "info",
 	["stages"] = "info",
 })
 
