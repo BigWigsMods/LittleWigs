@@ -74,8 +74,10 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 			1323532, -- Shadowflame Conflagration
 			1323323, -- Molten Meteor
 			1323704, -- Flames of Ascension
-			1323573, -- Searing Curse
 			1323672, -- Twilight Fanatics
+			1323573, -- Searing Curse
+		}, {
+			[1323573] = CL.mythic, -- Searing Curse (Mythic)
 		}
 	end
 
@@ -118,14 +120,14 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	local barInfo
 	if self:Mythic() then
 		-- repeating cycle: SeC 8s->15s->12s->18s, ShC 12s, MM 40s, FA 60s
-		if (duration == 12 and count12 % 2 == 1) then -- Shadowflame Conflagration
+		if duration == 8 or (duration == 12 and count12 % 2 == 0) or duration == 15 or duration == 18 then -- Searing Curse
+			barInfo = self:SearingCurseTimeline(eventInfo)
+		elseif (duration == 12 and count12 % 2 == 1) then -- Shadowflame Conflagration
 			barInfo = self:ShadowflameConflagrationTimeline(eventInfo)
 		elseif duration == 40 then -- Molten Meteor
 			barInfo = self:MoltenMeteorTimeline(eventInfo)
 		elseif duration == 60 then -- Flames of Ascension
 			barInfo = self:FlamesOfAscensionTimeline(eventInfo)
-		elseif duration == 8 or (duration == 12 and count12 % 2 == 0) or duration == 15 or duration == 18 then -- Searing Curse
-			barInfo = self:SearingCurseTimeline(eventInfo)
 		elseif not self:IsWiping() then
 			self:ErrorForTimelineEvent(eventInfo)
 			backupBars[eventInfo.id] = true
