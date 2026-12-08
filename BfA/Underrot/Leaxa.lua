@@ -53,6 +53,7 @@ end
 
 local taintOfGhuunCount = 1
 local sanguineFeastCount = 1
+local count15 = 1
 local activeBars = {}
 local backupBars = {}
 
@@ -103,6 +104,7 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 		taintOfGhuunCount = 1
 		sanguineFeastCount = 1
 		bloodMirrorCount = 1
+		count15 = 1
 		activeBars = {}
 		backupBars = {}
 		if self:ShouldShowBars() then
@@ -127,21 +129,40 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
 	local duration = self:RoundNumber(eventInfo.duration, 0)
 	local barInfo
-	-- repeating cycle: ToG 5s -> 23s, SF 20s -> 15s
-	-- TODO Blood Mirror is Mythic-only
-	if duration == 5 or duration == 23 then -- Taint of G'huun
-		barInfo = self:TaintOfGhuunTimeline(eventInfo)
-	elseif duration == 20 or duration == 15 then -- Sanguine Feast
-		barInfo = self:SanguineFeastTimeline(eventInfo)
-	elseif duration == -1 then -- TODO Blood Mirror
-		barInfo = self:BloodMirrorTimeline(eventInfo)
-	elseif not self:IsWiping() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
+	if self:Mythic() then
+		-- repeating cycle: ToG 5s -> 23s, BM 15s, SF 20s -> 15s
+		if duration == 5 or duration == 23 then -- Taint of G'huun
+			barInfo = self:TaintOfGhuunTimeline(eventInfo)
+		elseif duration == 20 or (duration == 15 and count15 % 2 == 0) then -- Sanguine Feast
+			barInfo = self:SanguineFeastTimeline(eventInfo)
+		elseif (duration == 15 and count15 % 2 == 1) then -- TODO Blood Mirror
+			barInfo = self:BloodMirrorTimeline(eventInfo)
+		elseif not self:IsWiping() then
+			self:ErrorForTimelineEvent(eventInfo)
+			backupBars[eventInfo.id] = true
+			self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
+			local state = C_EncounterTimeline.GetEventState(eventInfo.id)
+			if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
+				self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
+			end
+		end
+		if duration == 15 then
+			count15 = count15 + 1
+		end
+	else -- Normal, Heroic
+		-- repeating cycle: ToG 5s -> 23s, SF 20s -> 15s
+		if duration == 5 or duration == 23 then -- Taint of G'huun
+			barInfo = self:TaintOfGhuunTimeline(eventInfo)
+		elseif duration == 20 or duration == 15 then -- Sanguine Feast
+			barInfo = self:SanguineFeastTimeline(eventInfo)
+		elseif not self:IsWiping() then
+			self:ErrorForTimelineEvent(eventInfo)
+			backupBars[eventInfo.id] = true
+			self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
+			local state = C_EncounterTimeline.GetEventState(eventInfo.id)
+			if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
+				self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
+			end
 		end
 	end
 	if barInfo then
@@ -231,7 +252,7 @@ function mod:BloodMirrorTimeline(eventInfo) -- Blood Mirror
 		msg = barText,
 		key = 264603,
 		callback = function()
-			self:StopBlizzMessages(1) -- TODO confirm (broadcast=157334)
+			self:StopBlizzMessages(1)
 			self:Message(264603, "cyan", barText)
 			self:PlaySound(264603, "long")
 		end
