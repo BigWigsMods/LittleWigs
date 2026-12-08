@@ -524,12 +524,20 @@ BigWigs:AddColors("Ozruk", {
 	[78939] = "red",
 	[80467] = "yellow",
 	[92426] = "red",
+	[1230565] = "red",
+	[1323840] = "yellow",
+	[1323957] = "purple",
+	[1324942] = "orange",
 })
 
 BigWigs:AddSounds("Ozruk", {
 	[78903] = "alarm",
 	[78939] = "alarm",
 	[92426] = "alert",
+	[1230565] = "info",
+	[1323840] = "warning",
+	[1323957] = "alarm",
+	[1324942] = "alert",
 })
 
 BigWigs:AddColors("High Priestess Azil", {
