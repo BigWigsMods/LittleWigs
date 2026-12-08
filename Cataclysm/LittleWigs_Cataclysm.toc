@@ -67,6 +67,7 @@ Stonecore\Corborus.lua
 Stonecore\Slabhide.lua
 Stonecore\Ozruk.lua
 Stonecore\Azil.lua
+Stonecore\Trash.lua [AllowLoadGameType standard]
 ThroneTides\Nazjar.lua
 ThroneTides\Ulthok.lua
 ThroneTides\Mindbender.lua

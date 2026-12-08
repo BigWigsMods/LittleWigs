@@ -559,6 +559,12 @@ BigWigs:AddSounds("High Priestess Azil", {
 	[1323704] = "alert",
 })
 
+BigWigs:AddColors("Stonecore Trash", {
+})
+
+BigWigs:AddSounds("Stonecore Trash", {
+})
+
 BigWigs:AddColors("Lady Naz'jar", {
 	[75683] = "cyan",
 	[427771] = "orange",
