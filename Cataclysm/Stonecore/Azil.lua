@@ -34,6 +34,7 @@ local moltenMeteorCount = 1
 local flamesOfAscensionCount = 1
 local searingCurseCount = 1
 local twilightFanaticsCount = 1
+local count12 = 1
 local activeBars = {}
 local backupBars = {}
 
@@ -88,6 +89,7 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 		flamesOfAscensionCount = 1
 		searingCurseCount = 1
 		twilightFanaticsCount = 1
+		count12 = 1
 		activeBars = {}
 		backupBars = {}
 		if self:ShouldShowBars() then
@@ -114,23 +116,44 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
 	local duration = self:RoundNumber(eventInfo.duration, 0)
 	local barInfo
-	-- repeating cycle (63s): SC 12s, MM 40s, FA 60s
-	-- TODO Searing Curse is Mythic-only
-	if duration == 12 then -- Shadowflame Conflagration
-		barInfo = self:ShadowflameConflagrationTimeline(eventInfo)
-	elseif duration == 40 then -- Molten Meteor
-		barInfo = self:MoltenMeteorTimeline(eventInfo)
-	elseif duration == 60 then -- Flames of Ascension
-		barInfo = self:FlamesOfAscensionTimeline(eventInfo)
-	elseif duration == -1 then -- Searing Curse
-		barInfo = self:SearingCurseTimeline(eventInfo)
-	elseif not self:IsWiping() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
+	if self:Mythic() then
+		-- repeating cycle: SeC 8s->15s->12s->18s, ShC 12s, MM 40s, FA 60s
+		if (duration == 12 and count12 % 2 == 1) then -- Shadowflame Conflagration
+			barInfo = self:ShadowflameConflagrationTimeline(eventInfo)
+		elseif duration == 40 then -- Molten Meteor
+			barInfo = self:MoltenMeteorTimeline(eventInfo)
+		elseif duration == 60 then -- Flames of Ascension
+			barInfo = self:FlamesOfAscensionTimeline(eventInfo)
+		elseif duration == 8 or (duration == 12 and count12 % 2 == 0) or duration == 15 or duration == 18 then -- Searing Curse
+			barInfo = self:SearingCurseTimeline(eventInfo)
+		elseif not self:IsWiping() then
+			self:ErrorForTimelineEvent(eventInfo)
+			backupBars[eventInfo.id] = true
+			self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
+			local state = C_EncounterTimeline.GetEventState(eventInfo.id)
+			if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
+				self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
+			end
+		end
+		if duration == 12 then
+			count12 = count12 + 1
+		end
+	else -- Normal, Heroic
+		-- repeating cycle: ShC 12s, MM 40s, FA 60s
+		if duration == 12 then -- Shadowflame Conflagration
+			barInfo = self:ShadowflameConflagrationTimeline(eventInfo)
+		elseif duration == 40 then -- Molten Meteor
+			barInfo = self:MoltenMeteorTimeline(eventInfo)
+		elseif duration == 60 then -- Flames of Ascension
+			barInfo = self:FlamesOfAscensionTimeline(eventInfo)
+		elseif not self:IsWiping() then
+			self:ErrorForTimelineEvent(eventInfo)
+			backupBars[eventInfo.id] = true
+			self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
+			local state = C_EncounterTimeline.GetEventState(eventInfo.id)
+			if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
+				self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
+			end
 		end
 	end
 	if barInfo then
