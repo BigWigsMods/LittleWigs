@@ -50,7 +50,6 @@ end
 --
 
 local riveCount = 1
-local ironSiegeBombCount = 1
 local crushingSlamCount = 1
 local cannonBarrageCount = 1
 local activeBars = {}
@@ -64,7 +63,6 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 	mod:SetRenames({
 		[1322510] = {1322510}, -- Focused Fire
 		[1322566] = {1322566}, -- Rive
-		[1324696] = {1324696}, -- Iron Siege Bomb
 		[1327396] = {1327396}, -- Crushing Slam
 		[168927] = {168927}, -- Cannon Barrage
 	})
@@ -88,7 +86,6 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 		return {
 			1322510, -- Focused Fire
 			1322566, -- Rive
-			1324696, -- Iron Siege Bomb
 			1327396, -- Crushing Slam
 			168927, -- Cannon Barrage
 		}
@@ -100,7 +97,6 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 	mod:UseCustomTimers(true)
 	function mod:OnEncounterStart()
 		riveCount = 1
-		ironSiegeBombCount = 1
 		crushingSlamCount = 1
 		cannonBarrageCount = 1
 		activeBars = {}
@@ -132,8 +128,6 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	-- repeating cycle: RS 4->33s, CS 8->23->44s, CB 68s
 	if duration == 4 or duration == 33 then -- Rive
 		barInfo = self:RiveTimeline(eventInfo)
-	elseif duration == -1 then -- Iron Siege Bomb
-		barInfo = self:IronSiegeBombTimeline(eventInfo)
 	elseif duration == 8 or duration == 23 or duration == 44 then -- Crushing Slam
 		barInfo = self:CrushingSlamTimeline(eventInfo)
 	elseif duration == 68 then -- Cannon Barrage
@@ -214,20 +208,6 @@ function mod:RiveTimeline(eventInfo) -- Rive
 		callback = function()
 			self:Message(1322566, "purple", barText)
 			self:PlaySound(1322566, "alert")
-		end
-	}
-end
-
-function mod:IronSiegeBombTimeline(eventInfo) -- Iron Siege Bomb
-	local barText = CL.count:format(self:GetRename(1324696), ironSiegeBombCount)
-	self:CDBar(1324696, eventInfo.duration, barText, nil, eventInfo.id)
-	ironSiegeBombCount = ironSiegeBombCount + 1
-	return {
-		msg = barText,
-		key = 1324696,
-		callback = function()
-			self:Message(1324696, "yellow", barText)
-			self:PlaySound(1324696, "alert")
 		end
 	}
 end

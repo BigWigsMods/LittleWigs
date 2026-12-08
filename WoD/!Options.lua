@@ -307,7 +307,6 @@ BigWigs:AddColors("Skulloc", {
 	[168965] = "orange",
 	[1322510] = "blue",
 	[1322566] = "purple",
-	[1324696] = "yellow",
 	[1327396] = "orange",
 })
 
@@ -319,7 +318,6 @@ BigWigs:AddSounds("Skulloc", {
 	[168965] = "alert",
 	[1322510] = "info",
 	[1322566] = "alert",
-	[1324696] = "alert",
 	[1327396] = "alarm",
 })
 
