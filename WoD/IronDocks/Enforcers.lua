@@ -118,11 +118,18 @@ end
 if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 	function mod:GetOptions()
 		return {
+			-- Makogg Emberblade
 			1321957, -- Flaming Slash
 			1321947, -- Burning Blade
+			-- Neesa Nox
 			1322002, -- Bombsquad
+			-- Ahri'ok Dugru
 			1327301, -- Blood Teleport
 			1322108, -- Sanguine Sphere
+		}, {
+			[1321957] = -10453, -- Makogg Emberblade
+			[1322002] = -10456, -- Neesa Nox
+			[1327301] = -10449, -- Ahri'ok Dugru
 		}
 	end
 
@@ -161,14 +168,21 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
 	local duration = self:RoundNumber(eventInfo.duration, 0)
 	local barInfo
-	-- repeating cycle (50s): FS 5s, BB 18s, BS 24s, BT 34s
+	-- repeating cycle: FS 5s, BB 18s, BS 24s, BT 34s
+	-- Mythic:
+	-- if Makogg dies: BS 14s, BT 16s
+	-- if Makogg + Neesa die: no timers
+	-- if Makogg + Ahri'ok die: BS 6s
+	-- if Neesa dies: FS 5s, BB 12s, BT 15s
+	-- if Neesa + Ahri'ok die: FS 5s, BB 12s
+	-- if Ahri'ok dies: FS 5s, BB 12s, BS 14s
 	if duration == 5 then -- Flaming Slash
 		barInfo = self:FlamingSlashTimeline(eventInfo)
-	elseif duration == 18 then -- Burning Blade
+	elseif duration == 18 or duration == 12 then -- Burning Blade
 		barInfo = self:BurningBladeTimeline(eventInfo)
-	elseif duration == 24 then -- Bombsquad
+	elseif duration == 24 or duration == 14 or duration == 6 then -- Bombsquad
 		barInfo = self:BombsquadTimeline(eventInfo)
-	elseif duration == 34 then -- Blood Teleport
+	elseif duration == 34 or duration == 16 or duration == 15 then -- Blood Teleport
 		barInfo = self:BloodTeleportTimeline(eventInfo)
 	elseif not self:IsWiping() then
 		self:ErrorForTimelineEvent(eventInfo)
