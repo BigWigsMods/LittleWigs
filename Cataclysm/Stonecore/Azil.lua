@@ -30,6 +30,8 @@ end
 --
 
 local shadowflameConflagrationCount = 1
+local lastShadowflameConflagration = 0
+local shadowflameBlastCount = 1
 local moltenMeteorCount = 1
 local flamesOfAscensionCount = 1
 local searingCurseCount = 1
@@ -45,10 +47,11 @@ local backupBars = {}
 if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 	mod:SetRenames({
 		[1323532] = {1323532}, -- Shadowflame Conflagration
+		[1326283] = {1326283}, -- Shadowflame Blast
 		[1323323] = {1323323, CL.you:format(mod:SpellName(1323323)), notes = {CL.generalNote, CL.messageOnYouNote}, original = {1323323, CL.you:format(mod:SpellName(1323323))}}, -- Molten Meteor
 		[1323704] = {1323704}, -- Flames of Ascension
-		[1323573] = {1323573}, -- Searing Curse
 		[1323672] = {1323672}, -- Twilight Fanatics
+		[1323573] = {1323573}, -- Searing Curse
 	})
 end
 
@@ -72,6 +75,7 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 	function mod:GetOptions()
 		return {
 			1323532, -- Shadowflame Conflagration
+			1326283, -- Shadowflame Blast
 			1323323, -- Molten Meteor
 			1323704, -- Flames of Ascension
 			1323672, -- Twilight Fanatics
@@ -87,6 +91,8 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 	mod:UseCustomTimers(true)
 	function mod:OnEncounterStart()
 		shadowflameConflagrationCount = 1
+		lastShadowflameConflagration = 0
+		shadowflameBlastCount = 1
 		moltenMeteorCount = 1
 		flamesOfAscensionCount = 1
 		searingCurseCount = 1
@@ -100,6 +106,7 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
 			self:SendMessage("BigWigs_BlockBlizzMessages")
 			self:RegisterEvent("ENCOUNTER_WARNING")
+			self:RegisterUnitEvent("UNIT_SPELLCAST_START", nil, "boss1")
 		end
 	end
 
@@ -233,14 +240,36 @@ function mod:ENCOUNTER_WARNING(_, info)
 	end
 end
 
+function mod:ShadowflameBlast(unit, followUp)
+	local barText = CL.count:format(self:GetRename(1326283), shadowflameBlastCount)
+	self:StopBar(barText)
+	self:SecretTargetMessage(1326283, "purple", unit, barText)
+	shadowflameBlastCount = shadowflameBlastCount + 1
+	if followUp then
+		self:CDBar(1326283, {31, nil, 6}, CL.count:format(self:GetRename(1326283), shadowflameBlastCount))
+	end
+	self:PlaySound(1326283, "alert")
+end
+
+function mod:UNIT_SPELLCAST_START(_, unit) -- Shadowflame Blast
+	local elapsed = GetTime() - lastShadowflameConflagration
+	if elapsed >= 4 and elapsed <= 9 then -- Shadowflame Blast (ShC cast + 6s)
+		self:ShadowflameBlast(unit, true)
+	elseif elapsed >= 35 and elapsed <= 40 then -- Shadowflame Blast (ShC cast + 37s)
+		self:ShadowflameBlast(unit, false)
+	end
+end
+
 function mod:ShadowflameConflagrationTimeline(eventInfo) -- Shadowflame Conflagration
 	local barText = CL.count:format(self:GetRename(1323532), shadowflameConflagrationCount)
 	self:CDBar(1323532, eventInfo.duration, barText, nil, eventInfo.id)
 	shadowflameConflagrationCount = shadowflameConflagrationCount + 1
+	self:CDBar(1326283, {eventInfo.duration + 6, nil, 6}, CL.count:format(self:GetRename(1326283), shadowflameBlastCount)) -- Shadowflame Blast
 	return {
 		msg = barText,
 		key = 1323532,
 		callback = function()
+			lastShadowflameConflagration = GetTime()
 			self:Message(1323532, "orange", barText)
 			self:PlaySound(1323532, "alarm")
 		end
@@ -272,7 +301,7 @@ function mod:FlamesOfAscensionTimeline(eventInfo) -- Flames of Ascension
 		cancelCallback = function()
 			if GetTime() - createdAt > 58 then
 				self:Message(1323704, "yellow", barText)
-				self:PlaySound(1323704, "alert")
+				self:PlaySound(1323704, "info")
 			end
 		end,
 		callback = function()
@@ -289,7 +318,7 @@ function mod:SearingCurseTimeline(eventInfo) -- Searing Curse
 		msg = barText,
 		key = 1323573,
 		callback = function()
-			self:Message(1323573, "yellow", barText)
+			self:Message(1323573, "orange", barText)
 			self:PlaySound(1323573, "alert")
 		end
 	}
