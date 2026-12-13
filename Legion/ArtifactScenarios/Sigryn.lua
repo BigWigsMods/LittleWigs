@@ -179,17 +179,16 @@ end
 
 do
 	local maxAbsorb = 5000000
-	local function updateInfoBox()
+	local function updateInfoBox(self)
 		local remaining = UnitGetTotalAbsorbs("boss2")
 		local percent = remaining / maxAbsorb
-		mod:SetInfoBar(237949, 1, percent)
+		self:SetInfoBar(237949, 1, percent)
 
-		local text = ("%s (%d%%)"):format(mod:AbbreviateNumber(remaining), math.ceil(percent * 100))
+		local text = ("%s (%d%%)"):format(self:AbbreviateNumber(remaining), math.ceil(percent * 100))
 		if remaining == 0 then
 			text = ("|cff02ff02%s"):format(text)
 		end
-		mod:SetInfo(237949, 2, text)
-		mod:SimpleTimer(updateInfoBox, 0.1)
+		self:SetInfo(237949, 2, text)
 	end
 
 	function mod:AncestralKnowledge(args)
@@ -207,7 +206,7 @@ do
 			self:SetInfoBar(args.spellId, 1, 1)
 			self:SetInfo(args.spellId, 1, CL.absorb)
 			self:SetInfo(args.spellId, 2, ("%s (%d%%)"):format(self:AbbreviateNumber(maxAbsorb), 100))
-			self:SimpleTimer(updateInfoBox, 0.1)
+			self:StartInfoUpdater(args.spellId, 0.1, updateInfoBox)
 		end
 	end
 

@@ -187,7 +187,6 @@ function mod:Warmup(event, msg)
 end
 
 do
-	local timer = nil
 	local maxAbsorb = 4000000
 	local function updateInfoBox(self)
 		local remaining = UnitGetTotalAbsorbs("boss1")
@@ -214,7 +213,7 @@ do
 			self:SetInfo(243111, 2, ("%s (%d%%)"):format(self:AbbreviateNumber(maxAbsorb), 100))
 			self:SetInfo(243111, 3, L.stacks)
 			self:SetInfo(243111, 4, 1)
-			timer = self:ScheduleRepeatingTimer(updateInfoBox, 0.1, self)
+			self:StartInfoUpdater(243111, 0.1, updateInfoBox)
 		end
 	end
 
@@ -233,10 +232,6 @@ do
 	function mod:DarkFuryRemoved(args)
 		hasFury = nil
 		self:CloseInfo(243111)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
 	end
 end
 
