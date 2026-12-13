@@ -368,7 +368,9 @@ function mod:CarrionSwoopTimeline(eventInfo) -- Charge
 	self:CDBar(1249479, eventInfo.duration, barText, nil, eventInfo.id)
 	carrionSwoopCount = carrionSwoopCount + 1
 	-- Blizz message can sometimes happen prior to the callback triggering
-	local timer = self:ScheduleTimer(function() self:TargetMessageFromBlizzMessage(1249479, 3, "red") end, eventInfo.duration-1)
+	self:ScheduleCallback(eventInfo.id, eventInfo.duration - 1, function()
+		self:TargetMessageFromBlizzMessage(1249479, 3, "red")
+	end)
 	return {
 		msg = barText,
 		key = 1249479,
@@ -378,7 +380,7 @@ function mod:CarrionSwoopTimeline(eventInfo) -- Charge
 		end,
 		cancelCallback = function()
 			carrionSwoopCount = carrionSwoopCount - 1
-			self:CancelTimer(timer)
+			self:CancelCallback(eventInfo.id)
 		end
 	}
 end

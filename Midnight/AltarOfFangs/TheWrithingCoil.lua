@@ -204,33 +204,27 @@ function mod:PreparingToxinCasts(event, unit)
 	end
 end
 
-do
-	local timer
-	function mod:VindictiveOnslaughtCasts(event, unit)
-		vindictiveOnslaughtRemaining = vindictiveOnslaughtRemaining - 1
-		if vindictiveOnslaughtRemaining == 0 then
-			self:UnregisterUnitEvent(event, unit)
-		end
-		if self:ShouldShowBars() then
-			if vindictiveOnslaughtRemaining == 1 then -- first
-				self:Message(1299130, "orange", CL.count:format(self:GetRename(1299130), burrowingChargeCount)) -- Burrowing Charge
-				burrowingChargeCount = burrowingChargeCount + 1
-				self:PlaySound(1299130, "alarm")
-				timer = self:ScheduleTimer(function()
-					if vindictiveOnslaughtRemaining == 1 then -- Venom Jet was skipped
-						vindictiveOnslaughtRemaining = 0
-						self:UnregisterUnitEvent(event, unit)
-					end
-				end, 6)
-			else -- vindictiveOnslaughtRemaining == 0, second
-				if timer then
-					self:CancelTimer(timer)
-					timer = nil
+function mod:VindictiveOnslaughtCasts(event, unit)
+	vindictiveOnslaughtRemaining = vindictiveOnslaughtRemaining - 1
+	if vindictiveOnslaughtRemaining == 0 then
+		self:UnregisterUnitEvent(event, unit)
+	end
+	if self:ShouldShowBars() then
+		if vindictiveOnslaughtRemaining == 1 then -- first
+			self:Message(1299130, "orange", CL.count:format(self:GetRename(1299130), burrowingChargeCount)) -- Burrowing Charge
+			burrowingChargeCount = burrowingChargeCount + 1
+			self:PlaySound(1299130, "alarm")
+			self:ScheduleCallback(1300044, 6, function()
+				if vindictiveOnslaughtRemaining == 1 then -- Venom Jet was skipped
+					vindictiveOnslaughtRemaining = 0
+					self:UnregisterUnitEvent(event, unit)
 				end
-				self:Message(1300044, "yellow", CL.count:format(self:GetRename(1300044), venomJetCount)) -- Venom Jet
-				venomJetCount = venomJetCount + 1
-				self:PlaySound(1300044, "alarm")
-			end
+			end)
+		else -- vindictiveOnslaughtRemaining == 0, second
+			self:CancelCallback(1300044)
+			self:Message(1300044, "yellow", CL.count:format(self:GetRename(1300044), venomJetCount)) -- Venom Jet
+			venomJetCount = venomJetCount + 1
+			self:PlaySound(1300044, "alarm")
 		end
 	end
 end
@@ -274,10 +268,10 @@ function mod:PreparingToxinTimeline(eventInfo) -- Preparing Toxin
 			self:StopBlizzMessages(1)
 			toxicAtrophyRemaining = 3
 			self:RegisterUnitEvent("UNIT_SPELLCAST_START", "PreparingToxinCasts", "boss1")
-			self:ScheduleTimer(function()
+			self:ScheduleCallback(1299940, 15, function() -- 15s delay, Vindictive Onslaught starts in 16s and we need to capture its casts
 				vindictiveOnslaughtRemaining = 2
 				self:RegisterUnitEvent("UNIT_SPELLCAST_START", "VindictiveOnslaughtCasts", "boss1")
-			end, 15) -- 15s delay, Vindictive Onslaught starts in 16s and we need to capture its casts
+			end)
 		end
 	}
 end

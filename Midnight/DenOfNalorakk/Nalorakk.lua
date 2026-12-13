@@ -195,11 +195,11 @@ function mod:EchoingMaulTimeline(eventInfo) -- Echoing Maul
 	local barText = CL.count:format(self:GetRename(1242860), echoingMaulCount)
 	self:CDBar(1242860, eventInfo.duration, barText, nil, eventInfo.id)
 	echoingMaulCount = echoingMaulCount + 1
-	local timer = self:ScheduleTimer(function()
+	self:ScheduleCallback(eventInfo.id, eventInfo.duration, function()
 		self:StopBar(barText)
 		self:Message(1242860, "red", barText)
 		self:PlaySound(1242860, "info")
-	end, eventInfo.duration)
+	end)
 	return {
 		msg = barText,
 		key = 1242860,
@@ -208,10 +208,7 @@ function mod:EchoingMaulTimeline(eventInfo) -- Echoing Maul
 			--self:Error("Echoing Maul now has a callback")
 		--end,
 		cancelCallback = function()
-			if timer then
-				self:CancelTimer(timer)
-				timer = nil
-			end
+			self:CancelCallback(eventInfo.id)
 		end
 	}
 end

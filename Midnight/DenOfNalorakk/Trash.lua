@@ -116,9 +116,9 @@ end
 function mod:ENCOUNTER_WARNING(_, info) -- Harsh Winds
 	if info.severity == 2 and not self:IsAnyEncounterInProgress() and BigWigsLoader.GetAreaInfo(16390) == GetSubZoneText() then -- Enduring Winter
 		self:CastBar(1252825, 3.9, 2) -- <Cast: Harsh Winds>
-		self:ScheduleTimer(function()
+		self:ScheduleCallback(1252825, 3.9, function()
 			self:StopBar(self:GetRename(1252825, 2)) -- <Cast: Harsh Winds>
 			self:Bar(1252825, 10.1, self:GetRename(1252825)) -- Harsh Winds
-		end, 3.9)
+		end)
 	end
 end

@@ -218,10 +218,10 @@ function mod:DemonicRageTimeline(eventInfo) -- Demonic Rage
 			self:StopBlizzMessages(1)
 			self:Message(474197, "yellow", barText)
 			self:CastBar(474197, 4, 2)
-			self:ScheduleTimer(function()
+			self:ScheduleCallback(474197, 4, function()
 				self:Message(474197, "yellow", self:GetRename(474197, 3))
 				self:Bar(474197, 15, self:GetRename(474197, 3))
-			end, 4) -- 15s buff after 4s cast
+			end) -- 15s buff after 4s cast
 			self:PlaySound(474197, "long")
 		end
 	}

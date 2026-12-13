@@ -213,12 +213,12 @@ function mod:MonstrousRoarTimeline(eventInfo) -- Monstrous Roar
 	-- Provoke Creeper happens 3s after Monstrous Roar
 	local provokeText = CL.count:format(self:GetRename(1222371), provokeCreeperCount)
 	self:CDBar(1222371, eventInfo.duration + 3, provokeText) -- Provoke Creeper
-	local timer = self:ScheduleTimer(function()
+	self:ScheduleCallback(eventInfo.id, eventInfo.duration + 3, function()
 		self:StopBar(provokeText)
 		self:StopBlizzMessages(1)
 		self:Message(1222371, "cyan", provokeText) -- Provoke Creeper
 		self:PlaySound(1222371, "info") -- Provoke Creeper
-	end, eventInfo.duration + 3)
+	end)
 	provokeCreeperCount = provokeCreeperCount + 1
 	return {
 		msg = barText,
@@ -228,9 +228,7 @@ function mod:MonstrousRoarTimeline(eventInfo) -- Monstrous Roar
 			self:PlaySound(1262497, "alarm")
 		end,
 		cancelCallback = function()
-			if timer then
-				self:CancelTimer(timer)
-			end
+			self:CancelCallback(eventInfo.id)
 		end
 	}
 end

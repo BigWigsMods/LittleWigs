@@ -268,9 +268,9 @@ do
 			callback = function()
 				pulverizingStrikesRemaining = 3
 				if self:GetStage() ~= 3 then
-					self:ScheduleTimer(function()
+					self:ScheduleCallback(1240210, 0.1, function()
 						self:RegisterUnitEvent("UNIT_SPELLCAST_START", nil, "boss1")
-					end, 0.1)
+					end)
 					self:Message(1240210, "yellow", self:GetRename(1240210, 2)) -- Pulverizing Strikes incoming
 				else
 					self:Message(1240210, "yellow", self:GetRename(1240210)) -- Pulverizing Strikes

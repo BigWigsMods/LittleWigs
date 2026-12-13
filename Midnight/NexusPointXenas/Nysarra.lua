@@ -295,7 +295,7 @@ do
 							self:SetStage(2)
 							self:Message(1264439, "yellow", self:GetRename(1264439, 3))
 							self:CastBar(1264439, 18, 2)
-							self:ScheduleTimer(function() self:SetStage(1) end, 18) -- 18s cast
+							self:ScheduleCallback(1264439, 18, function() self:SetStage(1) end) -- 18s cast
 							self:PlaySound(1264439, "long")
 						end
 					end

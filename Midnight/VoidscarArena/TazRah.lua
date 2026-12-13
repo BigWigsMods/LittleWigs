@@ -156,12 +156,12 @@ do
 		local barText = CL.count:format(self:GetRename(1222098), netherDashCount)
 		self:CDBar(1222098, eventInfo.duration, barText, nil, eventInfo.id)
 		netherDashCount = netherDashCount + 1
-		local timer = self:ScheduleTimer(function()
+		self:ScheduleCallback(eventInfo.id, eventInfo.duration, function()
 			self:StopBar(barText)
 			self:PersonalMessageFromBlizzMessage(1222098, 4, false, self:GetRename(1222098, 2), nil, nil, IfOnMe)
 			self:Message(1222098, "red", barText)
 			self:PlaySound(1222098, "info")
-		end, eventInfo.duration)
+		end)
 		return {
 			msg = barText,
 			key = 1222098,
@@ -170,10 +170,7 @@ do
 				--self:Error("Nether Dash now has a callback")
 			--end,
 			cancelCallback = function()
-				if timer then
-					self:CancelTimer(timer)
-					timer = nil
-				end
+				self:CancelCallback(eventInfo.id)
 			end
 		}
 	end

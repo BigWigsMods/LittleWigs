@@ -117,11 +117,11 @@ do
 		local allEventsPlaySounds = unitFilterOption ~= UNIT_FILTER_TARGET_SOUND_ONLY
 		if not UnitAffectingCombat(unit) then -- don't alert if the unit isn't in combat
 			-- check again on the next frame - some mobs cast immediately on entering combat.
-			self:SimpleTimer(function()
+			self:ScheduleCallback(unit, 0.05, function()
 				if UnitAffectingCombat(unit) then
 					self:ShowAlert(unit, spellID, event, allEventsPlaySounds, isLieutenant)
 				end
-			end, 0.05)
+			end)
 			return
 		end
 
