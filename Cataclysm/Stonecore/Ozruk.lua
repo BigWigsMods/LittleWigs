@@ -232,7 +232,7 @@ end
 
 function mod:ElementiumBulwarkTimeline(eventInfo) -- Elementium Bulwark
 	local barText = CL.count:format(self:GetRename(1323840), elementiumBulwarkCount)
-	self:Bar(1323840, eventInfo.duration, barText)
+	self:CDBar(1323840, eventInfo.duration, barText, nil, eventInfo.id)
 	elementiumBulwarkCount = elementiumBulwarkCount + 1
 	return {
 		msg = barText,
