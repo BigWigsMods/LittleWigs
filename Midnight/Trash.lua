@@ -99,7 +99,7 @@ do
 		return STANDARD_FILTER_VALUES[option] or UNIT_FILTER_ALL
 	end
 
-	function mod:UNIT_SPELLCAST(event, unit, _, spellID, castBarID)
+	function mod:UNIT_SPELLCAST(event, unit, _, spellID)
 		local level = self:UnitLevel(unit)
 		local isLieutenant = level == LIEUTENANT_LEVEL or level == BOSS_LEVEL or level == QUESTION_LEVEL
 		local unitFilterOption = ResolveUnitFilter(self, isLieutenant)

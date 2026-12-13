@@ -139,12 +139,12 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
 	local duration = self:RoundNumber(eventInfo.duration, 0)
 	local barInfo
-	-- repeating cycle (53s): SW 17->10s, UV 17->14s, VP 17->13->46+16s
+	-- repeating cycle: SW 10->17s, UV 14->17s, VP 16+46->17->13s
 	if duration == 10 or (duration == 17 and count17 % 3 == 1) then -- Shockwave
 		barInfo = self:ShockwaveTimeline(eventInfo)
 	elseif duration == 14 or (duration == 17 and count17 % 3 == 2) then -- Upheaval
 		barInfo = self:UpheavalTimeline(eventInfo)
-	elseif duration == 13 or duration == 46 or duration == 16 or (duration == 17 and count17 % 3 == 0) then -- Volatile Pods
+	elseif duration == 16 or duration == 46 or (duration == 17 and count17 % 3 == 0) or duration == 13 then -- Volatile Pods
 		barInfo = self:VolatilePodsTimeline(eventInfo)
 	elseif not self:IsWiping() then
 		self:ErrorForTimelineEvent(eventInfo)

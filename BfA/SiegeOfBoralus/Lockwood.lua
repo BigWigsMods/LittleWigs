@@ -51,7 +51,7 @@ function mod:OnBossEnable()
 	-- Dread Captain Lockwood
 	self:Log("SPELL_CAST_START", "ClearTheDeck", 269029)
 	self:Log("SPELL_CAST_START", "GutShot", 273470)
-	--self:Log("SPELL_CAST_SUCCESS", "MassBombardment", 463185) TODO eventually
+	--self:Log("SPELL_CAST_SUCCESS", "MassBombardment", 463185) -- doesn't log
 	self:Log("SPELL_AURA_APPLIED", "SightedArtilleryApplied", 471578) -- Mass Bombardment
 	self:Log("SPELL_CAST_START", "FieryRicochet", 463182)
 	self:Log("SPELL_CAST_SUCCESS", "Withdraw", 268752)

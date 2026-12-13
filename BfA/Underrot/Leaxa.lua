@@ -135,7 +135,7 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 			barInfo = self:TaintOfGhuunTimeline(eventInfo)
 		elseif duration == 20 or (duration == 15 and count15 % 2 == 0) then -- Sanguine Feast
 			barInfo = self:SanguineFeastTimeline(eventInfo)
-		elseif (duration == 15 and count15 % 2 == 1) then -- TODO Blood Mirror
+		elseif (duration == 15 and count15 % 2 == 1) then -- Blood Mirror
 			barInfo = self:BloodMirrorTimeline(eventInfo)
 		elseif not self:IsWiping() then
 			self:ErrorForTimelineEvent(eventInfo)
