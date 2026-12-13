@@ -425,80 +425,67 @@ end
 
 -- Inquisitor Sigar
 
+function mod:InquisitorSigarEngaged(guid)
+	self:CDBar(326794, 4.9) -- Dark Communion
+	self:Nameplate(326794, 4.9, guid) -- Dark Communion
+	self:CDBar(1236614, 15.4) -- Display of Power
+	self:Nameplate(1236614, 15.4, guid) -- Display of Power
+	self:ScheduleCallback(167876, 20, function() self:InquisitorSigarDeath(nil, guid) end)
+end
+
+function mod:DarkCommunion(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "cyan")
+	self:CDBar(args.spellId, 31.7)
+	self:Nameplate(args.spellId, 31.7, sourceGUID)
+	self:ScheduleCallback(167876, 30, function() self:InquisitorSigarDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "long")
+end
+
+function mod:DisplayOfPower(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 32.1)
+	self:Nameplate(args.spellId, 32.1, sourceGUID)
+	self:ScheduleCallback(167876, 30, function() self:InquisitorSigarDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "info")
+end
+
+function mod:DisplayOfPowerApplied(args)
+	if self:Me(args.destGUID) then
+		self:SayCountdown(args.spellId, 15)
+	end
+end
+
+function mod:DisplayOfPowerRemoved(args)
+	if self:Me(args.destGUID) then
+		self:CancelSayCountdown(args.spellId)
+	end
+end
+
+function mod:DisperseSin(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "orange")
+	-- won't be cast unless adds are present when USCS 326846 checks for them
+	self:ScheduleCallback(167876, 30, function() self:InquisitorSigarDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
+
 do
-	local timer
-
-	function mod:InquisitorSigarEngaged(guid)
-		self:CDBar(326794, 4.9) -- Dark Communion
-		self:Nameplate(326794, 4.9, guid) -- Dark Communion
-		self:CDBar(1236614, 15.4) -- Display of Power
-		self:Nameplate(1236614, 15.4, guid) -- Display of Power
-		timer = self:ScheduleTimer("InquisitorSigarDeath", 20, nil, guid)
-	end
-
-	function mod:DarkCommunion(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "cyan")
-		self:CDBar(args.spellId, 31.7)
-		self:Nameplate(args.spellId, 31.7, args.sourceGUID)
-		timer = self:ScheduleTimer("InquisitorSigarDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "long")
-	end
-
-	function mod:DisplayOfPower(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 32.1)
-		self:Nameplate(args.spellId, 32.1, args.sourceGUID)
-		timer = self:ScheduleTimer("InquisitorSigarDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "info")
-	end
-
-	function mod:DisplayOfPowerApplied(args)
-		if self:Me(args.destGUID) then
-			self:SayCountdown(args.spellId, 15)
+	local prev = 0
+	function mod:AnguishDamage(args)
+		if self:Me(args.destGUID) and args.time - prev > 2 then
+			prev = args.time
+			self:PersonalMessage(args.spellId, "underyou")
+			self:PlaySound(args.spellId, "underyou")
 		end
 	end
+end
 
-	function mod:DisplayOfPowerRemoved(args)
-		if self:Me(args.destGUID) then
-			self:CancelSayCountdown(args.spellId)
-		end
-	end
-
-	function mod:DisperseSin(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		-- won't be cast unless adds are present when USCS 326846 checks for them
-		timer = self:ScheduleTimer("InquisitorSigarDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
-
-	do
-		local prev = 0
-		function mod:AnguishDamage(args)
-			if self:Me(args.destGUID) and args.time - prev > 2 then
-				prev = args.time
-				self:PersonalMessage(args.spellId, "underyou")
-				self:PlaySound(args.spellId, "underyou")
-			end
-		end
-	end
-
-	function mod:InquisitorSigarDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(326794) -- Dark Communion
-		self:StopBar(1236614) -- Display of Power
-		self:StopBar(326847) -- Disperse Sin
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:InquisitorSigarDeath(args, guidFromTimer)
+	self:CancelCallback(167876)
+	self:StopBar(326794) -- Dark Communion
+	self:StopBar(1236614) -- Display of Power
+	self:StopBar(326847) -- Disperse Sin
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end

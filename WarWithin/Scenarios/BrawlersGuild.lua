@@ -410,7 +410,9 @@ end
 
 function mod:OnEngage()
 	-- 1:30 enrage timer, start Bar at 30 seconds left
-	self:ScheduleTimer("Bar", 89.5, 133359, 30, nil, L["133359_icon"]) -- Enraging Flames
+	self:ScheduleCallback(133359, 89.5, function()
+		self:Bar(133359, 30, nil, L["133359_icon"]) -- Enraging Flames
+	end)
 end
 
 --------------------------------------------------------------------------------
@@ -444,13 +446,13 @@ function mod:PLAYER_REGEN_DISABLED()
 end
 
 function mod:PLAYER_REGEN_ENABLED()
-	self:SimpleTimer(function()
+	self:ScheduleCallback(1, 2, function()
 		if brawling then
 			brawling = false
 			self:Debug("PLAYER_REGEN_ENABLED")
 			self:Wipe()
 		end
-	end, 2)
+	end)
 end
 
 function mod:BossEngaged(guid, mobId)

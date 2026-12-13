@@ -271,51 +271,38 @@ end
 
 -- Gnarlroot
 
+-- use this callback to schedule StopBars on both abilities, this way if you pull
+-- and reset the mob (or wipe) the bars won't be stuck for the rest of the dungeon.
+function mod:LivingLeaves(args)
+	self:Message(args.spellId, "yellow")
+	self:PlaySound(args.spellId, "info")
+	self:CDBar(args.spellId, 18.2)
+	self:ScheduleCallback(81984, 30, function() self:GnarlrootDeath() end)
+end
+
 do
-	-- use this timer to schedule StopBars on both abilities, this way if you pull
-	-- and reset the mob (or wipe) the bars won't be stuck for the rest of the dungeon.
-	local timer
-
-	function mod:LivingLeaves(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:PlaySound(args.spellId, "info")
-		self:CDBar(args.spellId, 18.2)
-		timer = self:ScheduleTimer("GnarlrootDeath", 30)
-	end
-
-	do
-		local prev = 0
-		function mod:LivingLeavesApplied(args)
-			local t = args.time
-			if t - prev > 2 and self:Me(args.destGUID) then
-				prev = t
-				self:PersonalMessage(169494, "underyou")
-				self:PlaySound(169494, "underyou", nil, args.destName)
-			end
+	local prev = 0
+	function mod:LivingLeavesApplied(args)
+		local t = args.time
+		if t - prev > 2 and self:Me(args.destGUID) then
+			prev = t
+			self:PersonalMessage(169494, "underyou")
+			self:PlaySound(169494, "underyou", nil, args.destName)
 		end
 	end
+end
 
-	function mod:GnarledRoots(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:PlaySound(args.spellId, "alarm")
-		self:CDBar(args.spellId, 18.2)
-		timer = self:ScheduleTimer("GnarlrootDeath", 30)
-	end
+function mod:GnarledRoots(args)
+	self:Message(args.spellId, "orange")
+	self:PlaySound(args.spellId, "alarm")
+	self:CDBar(args.spellId, 18.2)
+	self:ScheduleCallback(81984, 30, function() self:GnarlrootDeath() end)
+end
 
-	function mod:GnarlrootDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(169494) -- Living Leaves
-		self:StopBar(426500) -- Gnarled Roots
-	end
+function mod:GnarlrootDeath()
+	self:CancelCallback(81984)
+	self:StopBar(169494) -- Living Leaves
+	self:StopBar(426500) -- Gnarled Roots
 end
 
 -- Melded Berserker

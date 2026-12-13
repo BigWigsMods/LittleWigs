@@ -87,17 +87,16 @@ function mod:SwiftwindSaber(args)
 end
 
 do
-	local onMe, scheduled = nil, nil
-	local function warn(self) -- It's either on 1 person or on everyone in the later stage, targetlist warnings are not not needed
+	local onMe = nil
+	local function warn() -- It's either on 1 person or on everyone in the later stage, targetlist warnings are not needed
 		if onMe then
-			self:PersonalMessage(257305)
-			self:PlaySound(257305, "alarm", "moveout")
+			mod:PersonalMessage(257305)
+			mod:PlaySound(257305, "alarm", "moveout")
 		else -- on everyone
-			self:Message(257305, "orange") -- Cannon Barrage
-			self:PlaySound(257305, "alarm", "watchstep")
+			mod:Message(257305, "orange") -- Cannon Barrage
+			mod:PlaySound(257305, "alarm", "watchstep")
 		end
 		onMe = nil
-		scheduled = nil
 	end
 
 	function mod:CannonBarrage(args)
@@ -105,8 +104,8 @@ do
 			self:Say(args.spellId, nil, nil, "Cannon Barrage")
 			onMe = true
 		end
-		if not scheduled then
-			scheduled = self:ScheduleTimer(warn, 0.1, self)
+		if not self:HasCallback(257305) then
+			self:ScheduleCallback(257305, 0.1, warn)
 			if self:GetStage() ~= 3 then -- Stage 1, 2
 				self:CDBar(args.spellId, 25.4)
 			else -- Stage 3

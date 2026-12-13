@@ -68,7 +68,7 @@ do
 
 	function mod:MeatHooks(args)
 		-- The boss casts Meat Hooks 5 seconds before anything actually happens
-		self:ScheduleTimer(warnMeatHooks, 5)
+		self:ScheduleCallback(322795, 5, warnMeatHooks)
 		-- correct the Meat Hooks timer
 		if meatHooksCount == 1 then
 			self:CDBar(args.spellId, {5, 10.2})

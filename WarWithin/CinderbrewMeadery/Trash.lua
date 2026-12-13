@@ -359,49 +359,36 @@ end
 
 -- Chef Chewie
 
-do
-	local timer
+function mod:ChefChewieEngaged(guid)
+	self:CDBar(463206, 8.0) -- Tenderize
+	self:Nameplate(463206, 8.0, guid) -- Tenderize
+	self:CDBar(434998, 11.9) -- High Steaks
+	self:Nameplate(434998, 11.9, guid) -- High Steaks
+	self:ScheduleCallback(214697, 30, function() self:ChefChewieDeath() end)
+end
 
-	function mod:ChefChewieEngaged(guid)
-		self:CDBar(463206, 8.0) -- Tenderize
-		self:Nameplate(463206, 8.0, guid) -- Tenderize
-		self:CDBar(434998, 11.9) -- High Steaks
-		self:Nameplate(434998, 11.9, guid) -- High Steaks
-		timer = self:ScheduleTimer("ChefChewieDeath", 30)
-	end
+function mod:Tenderize(args)
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 18.2)
+	self:Nameplate(args.spellId, 18.2, args.sourceGUID)
+	self:PlaySound(args.spellId, "alert")
+	self:ScheduleCallback(214697, 30, function() self:ChefChewieDeath() end)
+end
 
-	function mod:Tenderize(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 18.2)
-		self:Nameplate(args.spellId, 18.2, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-		timer = self:ScheduleTimer("ChefChewieDeath", 30)
-	end
+function mod:HighSteaks(args)
+	self:Message(args.spellId, "red")
+	self:CDBar(args.spellId, 21.8)
+	self:Nameplate(args.spellId, 21.8, args.sourceGUID)
+	self:PlaySound(args.spellId, "long")
+	self:ScheduleCallback(214697, 30, function() self:ChefChewieDeath() end)
+end
 
-	function mod:HighSteaks(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red")
-		self:CDBar(args.spellId, 21.8)
-		self:Nameplate(args.spellId, 21.8, args.sourceGUID)
-		self:PlaySound(args.spellId, "long")
-		timer = self:ScheduleTimer("ChefChewieDeath", 30)
-	end
-
-	function mod:ChefChewieDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(463206) -- Tenderize
-		self:StopBar(434998) -- High Steaks
-		if args then
-			self:ClearNameplate(args.destGUID)
-		end
+function mod:ChefChewieDeath(args)
+	self:CancelCallback(214697)
+	self:StopBar(463206) -- Tenderize
+	self:StopBar(434998) -- High Steaks
+	if args then
+		self:ClearNameplate(args.destGUID)
 	end
 end
 

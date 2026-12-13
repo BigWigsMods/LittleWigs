@@ -243,11 +243,11 @@ function mod:PhaseDashTimeline(eventInfo) -- Clear Bombs / Spread
 	local barText = CL.count:format(self:GetRename(1280065), phaseDashCount)
 	self:CDBar(1280065, eventInfo.duration, barText, nil, eventInfo.id)
 	phaseDashCount = phaseDashCount + 1
-	self:ScheduleTimer(function()
+	self:ScheduleCallback(eventInfo.id, eventInfo.duration, function()
 		self:StopBar(barText)
 		self:Message(1280065, "orange", barText)
 		self:PlaySound(1280065, "warning")
-	end, eventInfo.duration)
+	end)
 	return {
 		msg = barText,
 		key = 1280065,
@@ -300,7 +300,9 @@ do
 	function mod:UmbralFlankingApplied(args)
 		list[#list+1] = args.destName
 		if #list == 1 then
-			self:ScheduleTimer("TargetMessageOld", 0.3, args.spellId, list, "orange", "alert")
+			self:ScheduleCallback(247245, 0.3, function()
+				self:TargetMessageOld(247245, list, "orange", "alert")
+			end)
 		end
 		if self:Me(args.destGUID) then
 			self:Say(args.spellId, nil, nil, "Umbral Flanking")

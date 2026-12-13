@@ -241,9 +241,9 @@ function mod:EntombTimeline(eventInfo) -- Entomb
 	local barText = CL.count:format(self:GetRename(267702), entombCount)
 	self:CDBar(267702, eventInfo.duration, barText, nil, eventInfo.id)
 	entombCount = entombCount + 1
-	local initialEventsTimer = self:ScheduleTimer(function()
+	self:ScheduleCallback(eventInfo.id, 1, function()
 		initialEvents = false
-	end, 1)
+	end)
 	return {
 		msg = barText,
 		key = 267702,
@@ -253,10 +253,7 @@ function mod:EntombTimeline(eventInfo) -- Entomb
 			self:PlaySound(267702, "long")
 		end,
 		cancelCallback = function()
-			if initialEventsTimer then
-				self:CancelTimer(initialEventsTimer)
-				initialEventsTimer = nil
-			end
+			self:CancelCallback(eventInfo.id)
 		end
 	}
 end

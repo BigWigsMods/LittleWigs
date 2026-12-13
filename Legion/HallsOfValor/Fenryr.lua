@@ -62,7 +62,7 @@ do
 			stealthed = false
 			if status == 0 then
 				-- wait some seconds to see if Fenryr stealths
-				self:ScheduleTimer("CheckForStealth", 5)
+				self:ScheduleCallback(196567, 5, function() self:CheckForStealth() end)
 				self:SendMessage("BigWigs_StopBars", self)
 			end
 		end

@@ -284,79 +284,60 @@ end
 
 -- Steelsoul Arcanoward
 
-do
-	local timer
+function mod:SteelsoulArcanowardEngaged(guid)
+	self:CDBar(1236770, 3.6) -- Arcane Geyser
+	self:Nameplate(1236770, 3.6, guid) -- Arcane Geyser
+	self:CDBar(1230608, 5.2) -- Dazing Gauntlet
+	self:Nameplate(1230608, 5.2, guid) -- Dazing Gauntlet
+	self:CDBar(1231893, 7.6) -- Crushing Stomp
+	self:Nameplate(1231893, 7.6, guid) -- Crushing Stomp
+	self:CDBar(1231919, 14.9) -- Corespark Impale
+	self:Nameplate(1231919, 14.9, guid) -- Corespark Impale
+	self:ScheduleCallback(247624, 20, function() self:SteelsoulArcanowardDeath(nil, guid) end)
+end
 
-	function mod:SteelsoulArcanowardEngaged(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(1236770, 3.6) -- Arcane Geyser
-		self:Nameplate(1236770, 3.6, guid) -- Arcane Geyser
-		self:CDBar(1230608, 5.2) -- Dazing Gauntlet
-		self:Nameplate(1230608, 5.2, guid) -- Dazing Gauntlet
-		self:CDBar(1231893, 7.6) -- Crushing Stomp
-		self:Nameplate(1231893, 7.6, guid) -- Crushing Stomp
-		self:CDBar(1231919, 14.9) -- Corespark Impale
-		self:Nameplate(1231919, 14.9, guid) -- Corespark Impale
-		timer = self:ScheduleTimer("SteelsoulArcanowardDeath", 20, nil, guid)
-	end
+function mod:SteelsoulArcanowardArcaneGeyser(guid)
+	self:CDBar(1236770, 24.3)
+	self:Nameplate(1236770, 24.3, guid)
+	self:ScheduleCallback(247624, 20, function() self:SteelsoulArcanowardDeath(nil, guid) end)
+end
 
-	function mod:SteelsoulArcanowardArcaneGeyser(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(1236770, 24.3)
-		self:Nameplate(1236770, 24.3, guid)
-		timer = self:ScheduleTimer("SteelsoulArcanowardDeath", 20, nil, guid)
-	end
+function mod:DazingGauntlet(args)
+	self:Message(args.spellId, "purple")
+	self:Nameplate(args.spellId, 0, args.sourceGUID)
+	self:PlaySound(args.spellId, "alert")
+end
 
-	function mod:DazingGauntlet(args)
-		self:Message(args.spellId, "purple")
-		self:Nameplate(args.spellId, 0, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-	end
+function mod:DazingGauntletSuccess(args)
+	local sourceGUID = args.sourceGUID
+	self:CDBar(args.spellId, 8.1)
+	self:Nameplate(args.spellId, 8.1, sourceGUID)
+	self:ScheduleCallback(247624, 20, function() self:SteelsoulArcanowardDeath(nil, sourceGUID) end)
+end
 
-	function mod:DazingGauntletSuccess(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(args.spellId, 8.1)
-		self:Nameplate(args.spellId, 8.1, args.sourceGUID)
-		timer = self:ScheduleTimer("SteelsoulArcanowardDeath", 20, nil, args.sourceGUID)
-	end
+function mod:CrushingStomp(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 20.2)
+	self:Nameplate(args.spellId, 20.2, sourceGUID)
+	self:ScheduleCallback(247624, 20, function() self:SteelsoulArcanowardDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alert")
+end
 
-	function mod:CrushingStomp(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 20.2)
-		self:Nameplate(args.spellId, 20.2, args.sourceGUID)
-		timer = self:ScheduleTimer("SteelsoulArcanowardDeath", 20, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-	end
+function mod:CoresparkImpale(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "orange")
+	self:CDBar(args.spellId, 19.7)
+	self:Nameplate(args.spellId, 19.7, sourceGUID)
+	self:ScheduleCallback(247624, 20, function() self:SteelsoulArcanowardDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:CoresparkImpale(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:CDBar(args.spellId, 19.7)
-		self:Nameplate(args.spellId, 19.7, args.sourceGUID)
-		timer = self:ScheduleTimer("SteelsoulArcanowardDeath", 20, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
-
-	function mod:SteelsoulArcanowardDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(1236770) -- Arcane Geyser
-		self:StopBar(1230608) -- Dazing Gauntlet
-		self:StopBar(1231893) -- Crushing Stomp
-		self:StopBar(1231919) -- Corespark Impale
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:SteelsoulArcanowardDeath(args, guidFromTimer)
+	self:CancelCallback(247624)
+	self:StopBar(1236770) -- Arcane Geyser
+	self:StopBar(1230608) -- Dazing Gauntlet
+	self:StopBar(1231893) -- Crushing Stomp
+	self:StopBar(1231919) -- Corespark Impale
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end

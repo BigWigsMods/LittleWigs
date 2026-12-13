@@ -39,7 +39,9 @@ do
 	function mod:VenomSpray(args)
 		list[#list+1] = args.destName
 		if #list == 1 then
-			self:ScheduleTimer("TargetMessageOld", 0.1, args.spellId, list, "yellow", "alert", nil, nil, self:Dispeller("poison"))
+			self:ScheduleCallback(202414, 0.1, function()
+				self:TargetMessageOld(202414, list, "yellow", "alert", nil, nil, self:Dispeller("poison"))
+			end)
 			self:CDBar(args.spellId, 22)
 		end
 		if self:Me(args.destGUID) then

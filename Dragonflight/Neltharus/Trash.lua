@@ -271,44 +271,31 @@ end
 
 -- Overseer Lahar
 
-do
-	local timer
+function mod:BurningRoar(args)
+	self:Message(args.spellId, "red", CL.casting:format(args.spellName))
+	self:PlaySound(args.spellId, "warning")
+	self:CDBar(args.spellId, 20.6)
+	self:ScheduleCallback(189235, 30, function() self:OverseerLaharDeath() end)
+end
 
-	function mod:BurningRoar(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red", CL.casting:format(args.spellName))
-		self:PlaySound(args.spellId, "warning")
-		self:CDBar(args.spellId, 20.6)
-		timer = self:ScheduleTimer("OverseerLaharDeath", 30)
-	end
+function mod:EruptiveCrush(args)
+	self:Message(args.spellId, "orange")
+	self:PlaySound(args.spellId, "alarm")
+	self:CDBar(args.spellId, 20.6)
+	self:ScheduleCallback(189235, 30, function() self:OverseerLaharDeath() end)
+end
 
-	function mod:EruptiveCrush(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:PlaySound(args.spellId, "alarm")
-		self:CDBar(args.spellId, 20.6)
-		timer = self:ScheduleTimer("OverseerLaharDeath", 30)
+function mod:ImbuedMagmaApplied(args)
+	if self:Me(args.destGUID) or self:Dispeller("magic", nil, args.spellId) then
+		self:TargetMessage(args.spellId, "yellow", args.destName)
+		self:PlaySound(args.spellId, "alert", nil, args.destName)
 	end
+end
 
-	function mod:ImbuedMagmaApplied(args)
-		if self:Me(args.destGUID) or self:Dispeller("magic", nil, args.spellId) then
-			self:TargetMessage(args.spellId, "yellow", args.destName)
-			self:PlaySound(args.spellId, "alert", nil, args.destName)
-		end
-	end
-
-	function mod:OverseerLaharDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(395427) -- Burning Roar
-		self:StopBar(376186) -- Eruptive Crush
-	end
+function mod:OverseerLaharDeath(args)
+	self:CancelCallback(189235)
+	self:StopBar(395427) -- Burning Roar
+	self:StopBar(376186) -- Eruptive Crush
 end
 
 -- Qalashi Trainee
@@ -407,37 +394,24 @@ end
 
 -- Irontorch Commander
 
-do
-	local timer
+function mod:ConflagrantBattery(args)
+	self:Message(args.spellId, "yellow")
+	self:PlaySound(args.spellId, "long")
+	self:CDBar(args.spellId, 23.1)
+	self:ScheduleCallback(189466, 30, function() self:IrontorchCommanderDeath() end)
+end
 
-	function mod:ConflagrantBattery(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:PlaySound(args.spellId, "long")
-		self:CDBar(args.spellId, 23.1)
-		timer = self:ScheduleTimer("IrontorchCommanderDeath", 30)
-	end
+function mod:ScorchingFusillade(args)
+	self:Message(args.spellId, "red")
+	self:PlaySound(args.spellId, "alarm")
+	self:CDBar(args.spellId, 23.1)
+	self:ScheduleCallback(189466, 30, function() self:IrontorchCommanderDeath() end)
+end
 
-	function mod:ScorchingFusillade(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red")
-		self:PlaySound(args.spellId, "alarm")
-		self:CDBar(args.spellId, 23.1)
-		timer = self:ScheduleTimer("IrontorchCommanderDeath", 30)
-	end
-
-	function mod:IrontorchCommanderDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(372296) -- Conflagrant Battery
-		self:StopBar(373084) -- Scorching Fusillade
-	end
+function mod:IrontorchCommanderDeath(args)
+	self:CancelCallback(189466)
+	self:StopBar(372296) -- Conflagrant Battery
+	self:StopBar(373084) -- Scorching Fusillade
 end
 
 -- Qalashi Blacksmith

@@ -82,17 +82,14 @@ function mod:HolyWrath(args)
 end
 
 do
-	local sacredGroundCheck = nil
-
 	local function checkForSacredGround()
 		if not sacredGroundOnMe then
 			mod:Message(227789, "blue", CL.no:format(mod:SpellName(227848)))
 			mod:PlaySound(227789, "warning")
-			sacredGroundCheck = mod:ScheduleTimer(checkForSacredGround, 1.5)
+			mod:ScheduleCallback(227848, 1.5, checkForSacredGround)
 		else
 			mod:Message(227789, "green", CL.you:format(mod:SpellName(227848)))
 			mod:PlaySound(227789, "info")
-			sacredGroundCheck = nil
 		end
 	end
 
@@ -107,8 +104,8 @@ do
 	function mod:SacredGroundApplied(args)
 		if self:Me(args.destGUID) then
 			sacredGroundOnMe = true
-			if sacredGroundCheck then
-				self:CancelTimer(sacredGroundCheck)
+			if self:HasCallback(227848) then
+				self:CancelCallback(227848)
 				checkForSacredGround() -- immediately check and give the positive message
 			end
 		end
@@ -121,10 +118,7 @@ do
 	end
 
 	function mod:MassRepentanceSuccess()
-		if sacredGroundCheck then
-			self:CancelTimer(sacredGroundCheck)
-			sacredGroundCheck = nil
-		end
+		self:CancelCallback(227848)
 	end
 end
 

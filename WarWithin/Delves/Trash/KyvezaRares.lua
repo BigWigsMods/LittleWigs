@@ -241,51 +241,37 @@ end
 
 -- Treasure Wraith
 
-do
-	local timer
+function mod:TreasureWraithEngaged(guid)
+	self:CDBar(418295, 5.2) -- Umbral Slash
+	self:Nameplate(418295, 5.2, guid) -- Umbral Slash
+	self:CDBar(418297, 6.7) -- Castigate
+	self:Nameplate(418297, 6.7, guid) -- Castigate
+	self:ScheduleCallback(208728, 30, function() self:TreasureWraithDeath(nil, guid) end)
+end
 
-	function mod:TreasureWraithEngaged(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(418295, 5.2) -- Umbral Slash
-		self:Nameplate(418295, 5.2, guid) -- Umbral Slash
-		self:CDBar(418297, 6.7) -- Castigate
-		self:Nameplate(418297, 6.7, guid) -- Castigate
-		timer = self:ScheduleTimer("TreasureWraithDeath", 30, nil, guid)
-	end
+function mod:UmbralSlash(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 17.6)
+	self:Nameplate(args.spellId, 17.6, sourceGUID)
+	self:ScheduleCallback(208728, 30, function() self:TreasureWraithDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:UmbralSlash(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 17.6)
-		self:Nameplate(args.spellId, 17.6, args.sourceGUID)
-		timer = self:ScheduleTimer("TreasureWraithDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:Castigate(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "red", CL.casting:format(args.spellName))
+	self:CDBar(args.spellId, 17.5)
+	self:Nameplate(args.spellId, 17.5, sourceGUID)
+	self:ScheduleCallback(208728, 30, function() self:TreasureWraithDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alert")
+end
 
-	function mod:Castigate(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red", CL.casting:format(args.spellName))
-		self:CDBar(args.spellId, 17.5)
-		self:Nameplate(args.spellId, 17.5, args.sourceGUID)
-		timer = self:ScheduleTimer("TreasureWraithDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-	end
-
-	function mod:TreasureWraithDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(418295) -- Umbral Slash
-		self:StopBar(418297) -- Castigate
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:TreasureWraithDeath(args, guidFromTimer)
+	self:CancelCallback(208728)
+	self:StopBar(418295) -- Umbral Slash
+	self:StopBar(418297) -- Castigate
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 -- Invasive Phasecrawler
@@ -341,54 +327,40 @@ end
 
 -- Mercenary Acquisitionist
 
-do
-	local timer
+function mod:MercenaryAcquisitionistEngaged(guid)
+	self:CDBar(1237381, 2.4) -- Arcanoconstruct Salvo
+	self:Nameplate(1237381, 2.4, guid) -- Arcanoconstruct Salvo
+	self:CDBar(1237294, 8.5) -- Borrow Power
+	self:Nameplate(1237294, 8.5, guid) -- Borrow Power
+	self:ScheduleCallback(244442, 20, function() self:MercenaryAcquisitionistDeath(nil, guid) end)
+end
 
-	function mod:MercenaryAcquisitionistEngaged(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(1237381, 2.4) -- Arcanoconstruct Salvo
-		self:Nameplate(1237381, 2.4, guid) -- Arcanoconstruct Salvo
-		self:CDBar(1237294, 8.5) -- Borrow Power
-		self:Nameplate(1237294, 8.5, guid) -- Borrow Power
-		timer = self:ScheduleTimer("MercenaryAcquisitionistDeath", 20, nil, guid)
-	end
+function mod:ArcanoconstructSalvo(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 13.4)
+	self:Nameplate(args.spellId, 13.4, sourceGUID)
+	self:ScheduleCallback(244442, 30, function() self:MercenaryAcquisitionistDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:ArcanoconstructSalvo(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 13.4)
-		self:Nameplate(args.spellId, 13.4, args.sourceGUID)
-		timer = self:ScheduleTimer("MercenaryAcquisitionistDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:BorrowPower(args)
+	local sourceGUID = args.sourceGUID
+	self:CDBar(args.spellId, 18.2)
+	self:Nameplate(args.spellId, 18.2, sourceGUID)
+	self:ScheduleCallback(244442, 30, function() self:MercenaryAcquisitionistDeath(nil, sourceGUID) end)
+end
 
-	function mod:BorrowPower(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(args.spellId, 18.2)
-		self:Nameplate(args.spellId, 18.2, args.sourceGUID)
-		timer = self:ScheduleTimer("MercenaryAcquisitionistDeath", 30, nil, args.sourceGUID)
-	end
+function mod:BorrowPowerApplied(args)
+	self:TargetMessage(1237294, "red", args.destName)
+	self:PlaySound(1237294, "info", nil, args.destName)
+end
 
-	function mod:BorrowPowerApplied(args)
-		self:TargetMessage(1237294, "red", args.destName)
-		self:PlaySound(1237294, "info", nil, args.destName)
-	end
-
-	function mod:MercenaryAcquisitionistDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(1237381) -- Arcanoconstruct Salvo
-		self:StopBar(1237294) -- Borrow Power
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:MercenaryAcquisitionistDeath(args, guidFromTimer)
+	self:CancelCallback(244442)
+	self:StopBar(1237381) -- Arcanoconstruct Salvo
+	self:StopBar(1237294) -- Borrow Power
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 -- Great Devourer
@@ -612,38 +584,36 @@ function mod:KyvezasGrandEntrance(args)
 end
 
 do
-	local timer
+	local kyvezaGUID
 
 	function mod:KyvezaEngaged(guid)
-		if timer then -- guard against edge cases
+		if self:HasCallback(244755) then -- guard against edge cases
 			self:KyvezaDisengaged()
 		end
+		kyvezaGUID = guid
 		self:CDBar(1245203, 15.5) -- Dark Massacre
 		self:Nameplate(1245203, 15.5, guid) -- Dark Massacre
 		self:CDBar(1245240, 30.2) -- Nexus Daggers
 		self:Nameplate(1245240, 30.2, guid) -- Nexus Daggers
-		timer = self:ScheduleTimer("KyvezaRetreat", 30, guid)
+		self:ScheduleCallback(244755, 30, function() self:KyvezaRetreat(guid) end)
 	end
 
 	function mod:KyvezaDisengaged()
-		if timer then
-			timer:Invoke()
-			self:CancelTimer(timer)
-			timer = nil
+		if self:HasCallback(244755) then
+			self:KyvezaRetreat(kyvezaGUID)
 		end
 	end
 
 	do
 		local phantomCount = 1
 		function mod:DarkMassacre(args)
+			local sourceGUID = args.sourceGUID
+			kyvezaGUID = sourceGUID
 			phantomCount = 1
-			if timer then
-				self:CancelTimer(timer)
-			end
 			self:Message(args.spellId, "yellow", CL.incoming:format(args.spellName))
 			self:CDBar(args.spellId, 30.2)
-			self:Nameplate(args.spellId, 30.2, args.sourceGUID)
-			timer = self:ScheduleTimer("KyvezaRetreat", 30, args.sourceGUID)
+			self:Nameplate(args.spellId, 30.2, sourceGUID)
+			self:ScheduleCallback(244755, 30, function() self:KyvezaRetreat(sourceGUID) end)
 			self:PlaySound(args.spellId, "long")
 		end
 
@@ -662,22 +632,19 @@ do
 		-- also cast by 2 Nether Phantoms (248193) at 1 and 2 seconds after the main cast
 		local mobId = self:MobId(args.sourceGUID)
 		if mobId == 244755 or mobId == 248481 then -- Nexus-Princess Ky'veza, Ky'veza's Shadow Clone
-			if timer then
-				self:CancelTimer(timer)
-			end
+			local sourceGUID = args.sourceGUID
+			kyvezaGUID = sourceGUID
 			self:Message(args.spellId, "orange")
 			self:CDBar(args.spellId, 30.2)
-			self:Nameplate(args.spellId, 30.2, args.sourceGUID)
-			timer = self:ScheduleTimer("KyvezaRetreat", 30, args.sourceGUID)
+			self:Nameplate(args.spellId, 30.2, sourceGUID)
+			self:ScheduleCallback(244755, 30, function() self:KyvezaRetreat(sourceGUID) end)
 			self:PlaySound(args.spellId, "alarm")
 		end
 	end
 
 	function mod:KyvezaRetreat(guid)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
+		self:CancelCallback(244755)
+		kyvezaGUID = nil
 		self:StopBar(1245203) -- Dark Massacre
 		self:StopBar(1245240) -- Nexus Daggers
 		if guid then
@@ -688,11 +655,12 @@ do
 	-- Ky'veza's Shadow Clone
 
 	function mod:KyvezasShadowCloneEngaged(guid)
+		kyvezaGUID = guid
 		self:CDBar(1245203, 15.2) -- Dark Massacre
 		self:Nameplate(1245203, 15.2, guid) -- Dark Massacre
 		self:CDBar(1245240, 31.1) -- Nexus Daggers
 		self:Nameplate(1245240, 31.1, guid) -- Nexus Daggers
-		timer = self:ScheduleTimer("KyvezaRetreat", 30, guid)
+		self:ScheduleCallback(244755, 30, function() self:KyvezaRetreat(guid) end)
 	end
 
 	function mod:KyvezasShadowCloneDeath(args)
@@ -702,144 +670,116 @@ end
 
 -- Zekvir
 
-do
-	local timer
+function mod:ZekvirEngaged(guid)
+	self:CDBar(450505, 4.5) -- Enfeebling Spittle
+	self:Nameplate(450505, 4.5, guid) -- Enfeebling Spittle
+	self:CDBar(450492, 9.1, CL.fear) -- Horrendous Roar
+	self:Nameplate(450492, 9.1, guid) -- Horrendous Roar
+	self:CDBar(450519, 20.0) -- Angler's Web
+	self:Nameplate(450519, 20.0, guid) -- Angler's Web
+	self:ScheduleCallback(247387, 20, function() self:ZekvirRetreat(guid) end)
+end
 
-	function mod:ZekvirEngaged(guid)
-		self:CDBar(450505, 4.5) -- Enfeebling Spittle
-		self:Nameplate(450505, 4.5, guid) -- Enfeebling Spittle
-		self:CDBar(450492, 9.1, CL.fear) -- Horrendous Roar
-		self:Nameplate(450492, 9.1, guid) -- Horrendous Roar
-		self:CDBar(450519, 20.0) -- Angler's Web
-		self:Nameplate(450519, 20.0, guid) -- Angler's Web
-		timer = self:ScheduleTimer("ZekvirRetreat", 20, guid)
+function mod:EnfeeblingSpittle(args)
+	self:Message(args.spellId, "red", CL.casting:format(args.spellName))
+	self:Nameplate(args.spellId, 0, args.sourceGUID)
+	self:PlaySound(args.spellId, "alert")
+end
+
+function mod:EnfeeblingSpittleInterrupt(args)
+	local destGUID = args.destGUID
+	self:CDBar(450505, 15.3)
+	self:Nameplate(450505, 15.3, destGUID)
+	self:ScheduleCallback(247387, 20, function() self:ZekvirRetreat(destGUID) end)
+end
+
+function mod:EnfeeblingSpittleSuccess(args)
+	local sourceGUID = args.sourceGUID
+	self:CDBar(args.spellId, 15.3)
+	self:Nameplate(args.spellId, 15.3, sourceGUID)
+	self:ScheduleCallback(247387, 20, function() self:ZekvirRetreat(sourceGUID) end)
+end
+
+function mod:EnfeeblingSpittleApplied(args)
+	if self:Me(args.destGUID) then
+		self:PersonalMessage(args.spellId)
+		self:PlaySound(args.spellId, "info", nil, args.destName)
 	end
+end
 
-	function mod:EnfeeblingSpittle(args)
-		self:Message(args.spellId, "red", CL.casting:format(args.spellName))
-		self:Nameplate(args.spellId, 0, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-	end
+function mod:HorrendousRoar(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "yellow", CL.fear)
+	self:CDBar(args.spellId, 17.9, CL.fear)
+	self:Nameplate(args.spellId, 17.9, sourceGUID)
+	self:ScheduleCallback(247387, 20, function() self:ZekvirRetreat(sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:EnfeeblingSpittleInterrupt(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(450505, 15.3)
-		self:Nameplate(450505, 15.3, args.destGUID)
-		timer = self:ScheduleTimer("ZekvirRetreat", 20, args.destGUID)
-	end
+function mod:AnglersWeb(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "orange")
+	self:CDBar(args.spellId, 21.5)
+	self:Nameplate(args.spellId, 21.5, sourceGUID)
+	self:ScheduleCallback(247387, 20, function() self:ZekvirRetreat(sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:EnfeeblingSpittleSuccess(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(args.spellId, 15.3)
-		self:Nameplate(args.spellId, 15.3, args.sourceGUID)
-		timer = self:ScheduleTimer("ZekvirRetreat", 20, args.sourceGUID)
-	end
-
-	function mod:EnfeeblingSpittleApplied(args)
-		if self:Me(args.destGUID) then
-			self:PersonalMessage(args.spellId)
-			self:PlaySound(args.spellId, "info", nil, args.destName)
-		end
-	end
-
-	function mod:HorrendousRoar(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow", CL.fear)
-		self:CDBar(args.spellId, 17.9, CL.fear)
-		self:Nameplate(args.spellId, 17.9, args.sourceGUID)
-		timer = self:ScheduleTimer("ZekvirRetreat", 20, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
-
-	function mod:AnglersWeb(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:CDBar(args.spellId, 21.5)
-		self:Nameplate(args.spellId, 21.5, args.sourceGUID)
-		timer = self:ScheduleTimer("ZekvirRetreat", 20, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
-
-	function mod:ZekvirRetreat(guid)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(450505) -- Enfeebling Spittle
-		self:StopBar(CL.fear) -- Horrendous Roar
-		self:StopBar(450519) -- Angler's Web
-		if guid then
-			self:ClearNameplate(guid)
-		end
+function mod:ZekvirRetreat(guid)
+	self:CancelCallback(247387)
+	self:StopBar(450505) -- Enfeebling Spittle
+	self:StopBar(CL.fear) -- Horrendous Roar
+	self:StopBar(450519) -- Angler's Web
+	if guid then
+		self:ClearNameplate(guid)
 	end
 end
 
 -- The Underpin
 
-do
-	local timer
+function mod:TheUnderpinEngaged(guid)
+	self:CDBar(1213852, 4.5, CL.leap) -- Crush
+	self:Nameplate(1213852, 4.5, guid) -- Crush
+	self:CDBar(1217371, 9.4, CL.frontal_cone) -- Flamethrower
+	self:Nameplate(1217371, 9.4, guid) -- Flamethrower
+	self:CDBar(1214147, 13.1, CL.bombs) -- Time Bomb Launcher
+	self:Nameplate(1214147, 13.1, guid) -- Time Bomb Launcher
+	self:ScheduleCallback(247390, 20, function() self:TheUnderpinRetreat(guid) end)
+end
 
-	function mod:TheUnderpinEngaged(guid)
-		self:CDBar(1213852, 4.5, CL.leap) -- Crush
-		self:Nameplate(1213852, 4.5, guid) -- Crush
-		self:CDBar(1217371, 9.4, CL.frontal_cone) -- Flamethrower
-		self:Nameplate(1217371, 9.4, guid) -- Flamethrower
-		self:CDBar(1214147, 13.1, CL.bombs) -- Time Bomb Launcher
-		self:Nameplate(1214147, 13.1, guid) -- Time Bomb Launcher
-		timer = self:ScheduleTimer("TheUnderpinRetreat", 20, guid)
-	end
+function mod:Crush(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "orange", CL.leap)
+	self:CDBar(args.spellId, 20.1, CL.leap)
+	self:Nameplate(args.spellId, 20.1, sourceGUID)
+	self:ScheduleCallback(247390, 20, function() self:TheUnderpinRetreat(sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:Crush(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange", CL.leap)
-		self:CDBar(args.spellId, 20.1, CL.leap)
-		self:Nameplate(args.spellId, 20.1, args.sourceGUID)
-		timer = self:ScheduleTimer("TheUnderpinRetreat", 20, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:Flamethrower(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "red", CL.frontal_cone)
+	self:CDBar(args.spellId, 20.1, CL.frontal_cone)
+	self:Nameplate(args.spellId, 20.1, sourceGUID)
+	self:ScheduleCallback(247390, 20, function() self:TheUnderpinRetreat(sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:Flamethrower(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red", CL.frontal_cone)
-		self:CDBar(args.spellId, 20.1, CL.frontal_cone)
-		self:Nameplate(args.spellId, 20.1, args.sourceGUID)
-		timer = self:ScheduleTimer("TheUnderpinRetreat", 20, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:TimeBombLauncher(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "yellow", CL.bombs)
+	self:CDBar(args.spellId, 25.1, CL.bombs)
+	self:Nameplate(args.spellId, 25.1, sourceGUID)
+	self:ScheduleCallback(247390, 20, function() self:TheUnderpinRetreat(sourceGUID) end)
+	self:PlaySound(args.spellId, "info")
+end
 
-	function mod:TimeBombLauncher(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow", CL.bombs)
-		self:CDBar(args.spellId, 25.1, CL.bombs)
-		self:Nameplate(args.spellId, 25.1, args.sourceGUID)
-		timer = self:ScheduleTimer("TheUnderpinRetreat", 20, args.sourceGUID)
-		self:PlaySound(args.spellId, "info")
-	end
-
-	function mod:TheUnderpinRetreat(guid)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(CL.leap) -- Crush
-		self:StopBar(CL.frontal_cone) -- Flamethrower
-		self:StopBar(CL.bombs) -- Time Bomb Launcher
-		if guid then
-			self:ClearNameplate(guid)
-		end
+function mod:TheUnderpinRetreat(guid)
+	self:CancelCallback(247390)
+	self:StopBar(CL.leap) -- Crush
+	self:StopBar(CL.frontal_cone) -- Flamethrower
+	self:StopBar(CL.bombs) -- Time Bomb Launcher
+	if guid then
+		self:ClearNameplate(guid)
 	end
 end

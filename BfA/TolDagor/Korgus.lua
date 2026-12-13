@@ -88,13 +88,13 @@ end
 
 do
 	local playerList, isOnMe = {}, nil
-	local function warn(self)
+	local function warn()
 		if isOnMe then
-			self:PersonalMessage(256105)
-			self:PlaySound(256105, "warning", "moveout")
+			mod:PersonalMessage(256105)
+			mod:PlaySound(256105, "warning", "moveout")
 		else
-			self:Message(256105, "orange")
-			self:PlaySound(256105, "alarm")
+			mod:Message(256105, "orange")
+			mod:PlaySound(256105, "alarm")
 		end
 		playerList = {}
 		isOnMe = nil
@@ -108,7 +108,7 @@ do
 			self:SayCountdown(args.spellId, 4)
 		end
 		if #playerList == 1 then
-			self:ScheduleTimer(warn, 0.1, self)
+			self:ScheduleCallback(256105, 0.1, warn)
 		end
 	end
 end

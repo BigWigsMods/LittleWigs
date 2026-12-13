@@ -94,43 +94,33 @@ end
 
 -- The Puppetmaster? (First Stage)
 
-do
-	local timer
+function mod:GrimweaveOrb(args)
+	-- this spellId can also be cast by trash
+	if self:MobId(args.sourceGUID) == 220507 then -- The Puppetmaster?
+		self:Message(args.spellId, "orange")
+		self:CDBar(args.spellId, 23.0)
+		self:ScheduleCallback(220507, 30, function() self:Stage1Death() end)
+		self:PlaySound(args.spellId, "alarm")
+	end
+end
 
-	function mod:GrimweaveOrb(args)
+do
+	local prev = 0
+	function mod:GrimweaveOrbDamage(args)
 		-- this spellId can also be cast by trash
 		if self:MobId(args.sourceGUID) == 220507 then -- The Puppetmaster?
-			if timer then
-				self:CancelTimer(timer)
-			end
-			self:Message(args.spellId, "orange")
-			self:CDBar(args.spellId, 23.0)
-			timer = self:ScheduleTimer("Stage1Death", 30)
-			self:PlaySound(args.spellId, "alarm")
-		end
-	end
-
-	do
-		local prev = 0
-		function mod:GrimweaveOrbDamage(args)
-			-- this spellId can also be cast by trash
-			if self:MobId(args.sourceGUID) == 220507 then -- The Puppetmaster?
-				if self:Me(args.destGUID) and args.time - prev > 1.5 then
-					prev = args.time
-					self:PersonalMessage(451913, "near")
-					self:PlaySound(451913, "underyou")
-				end
+			if self:Me(args.destGUID) and args.time - prev > 1.5 then
+				prev = args.time
+				self:PersonalMessage(451913, "near")
+				self:PlaySound(451913, "underyou")
 			end
 		end
 	end
+end
 
-	function mod:Stage1Death()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(451913) -- Grimweave Orb
-	end
+function mod:Stage1Death()
+	self:CancelCallback(220507)
+	self:StopBar(451913) -- Grimweave Orb
 end
 
 -- The Puppetmaster? (Second Stage)

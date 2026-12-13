@@ -49,7 +49,7 @@ end
 function mod:SuppressionProtocol(args)
 	self:TargetMessageOld(args.spellId, args.destName, "orange", "alarm")
 	self:TargetBar(args.spellId, 12, args.destName)
-	self:ScheduleTimer("CDBar", 12, args.spellId, 34)
+	self:ScheduleCallback(196068, 12, function() self:CDBar(196068, 34) end)
 	self:PrimaryIcon(args.spellId, args.destName)
 end
 

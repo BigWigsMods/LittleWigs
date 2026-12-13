@@ -262,11 +262,11 @@ function mod:HuntingLeapTimeline(eventInfo) -- Hunting Leap
 	local barText = CL.count:format(self:GetRename(269230), huntingLeapCount)
 	self:CDBar(269230, eventInfo.duration, barText, nil, eventInfo.id)
 	huntingLeapCount = huntingLeapCount + 1
-	local timer = self:ScheduleTimer(function()
+	self:ScheduleCallback(eventInfo.id, eventInfo.duration, function()
 		self:StopBar(barText)
 		self:Message(269230, "orange", barText)
 		self:PlaySound(269230, "alarm")
-	end, eventInfo.duration)
+	end)
 	return {
 		msg = barText,
 		key = 269230,
@@ -275,10 +275,7 @@ function mod:HuntingLeapTimeline(eventInfo) -- Hunting Leap
 			--self:Error("Hunting Leap now has a callback")
 		--end,
 		cancelCallback = function()
-			if timer then
-				self:CancelTimer(timer)
-				timer = nil
-			end
+			self:CancelCallback(eventInfo.id)
 		end
 	}
 end
@@ -304,12 +301,12 @@ function mod:AerialSmashTimeline(eventInfo) -- Aerial Smash
 	local barText = CL.count:format(self:GetRename(1303115), aerialSmashCount)
 	self:CDBar(1303115, eventInfo.duration, barText, nil, eventInfo.id)
 	aerialSmashCount = aerialSmashCount + 1
-	local timer = self:ScheduleTimer(function()
+	self:ScheduleCallback(eventInfo.id, eventInfo.duration, function()
 		self:StopBar(barText)
 		self:PersonalMessageFromBlizzMessage(1303115, 1, false, self:GetRename(1303115, 2))
 		self:Message(1303115, "yellow", barText)
 		self:PlaySound(1303115, "info")
-	end, eventInfo.duration)
+	end)
 	return {
 		msg = barText,
 		key = 1303115,
@@ -318,10 +315,7 @@ function mod:AerialSmashTimeline(eventInfo) -- Aerial Smash
 			--self:Error("Aerial Smash now has a callback")
 		--end,
 		cancelCallback = function()
-			if timer then
-				self:CancelTimer(timer)
-				timer = nil
-			end
+			self:CancelCallback(eventInfo.id)
 		end
 	}
 end
@@ -359,12 +353,12 @@ function mod:QuakingLeapTimeline(eventInfo) -- Quaking Leap
 	local barText = CL.count:format(self:GetRename(1303327), quakingLeapCount)
 	self:CDBar(1303327, eventInfo.duration, barText, nil, eventInfo.id)
 	quakingLeapCount = quakingLeapCount + 1
-	local timer = self:ScheduleTimer(function()
+	self:ScheduleCallback(eventInfo.id, eventInfo.duration, function()
 		self:StopBar(barText)
 		self:PersonalMessageFromBlizzMessage(1303327, 1, false, self:GetRename(1303327, 2))
 		self:Message(1303327, "orange", barText)
 		self:PlaySound(1303327, "long")
-	end, eventInfo.duration)
+	end)
 	return {
 		msg = barText,
 		key = 1303327,
@@ -373,10 +367,7 @@ function mod:QuakingLeapTimeline(eventInfo) -- Quaking Leap
 			--self:Error("Quaking Leap now has a callback")
 		--end,
 		cancelCallback = function()
-			if timer then
-				self:CancelTimer(timer)
-				timer = nil
-			end
+			self:CancelCallback(eventInfo.id)
 		end
 	}
 end

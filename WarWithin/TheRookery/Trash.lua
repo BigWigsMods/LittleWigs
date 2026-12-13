@@ -146,49 +146,36 @@ end
 
 -- Quartermaster Koratite
 
-do
-	local timer
+function mod:QuartermasterKoratiteEngaged(guid)
+	self:CDBar(426893, 5.2) -- Bounding Void
+	self:Nameplate(426893, 5.2, guid) -- Bounding Void
+	self:CDBar(450628, 8.8) -- Entropy Shield
+	self:Nameplate(450628, 8.8, guid) -- Entropy Shield
+	self:ScheduleCallback(209801, 30, function() self:QuartermasterKoratiteDeath() end)
+end
 
-	function mod:QuartermasterKoratiteEngaged(guid)
-		self:CDBar(426893, 5.2) -- Bounding Void
-		self:Nameplate(426893, 5.2, guid) -- Bounding Void
-		self:CDBar(450628, 8.8) -- Entropy Shield
-		self:Nameplate(450628, 8.8, guid) -- Entropy Shield
-		timer = self:ScheduleTimer("QuartermasterKoratiteDeath", 30)
-	end
+function mod:BoundingVoid(args)
+	self:Message(args.spellId, "red")
+	self:CDBar(args.spellId, 18.2)
+	self:Nameplate(args.spellId, 18.2, args.sourceGUID)
+	self:PlaySound(args.spellId, "alarm")
+	self:ScheduleCallback(209801, 30, function() self:QuartermasterKoratiteDeath() end)
+end
 
-	function mod:BoundingVoid(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red")
-		self:CDBar(args.spellId, 18.2)
-		self:Nameplate(args.spellId, 18.2, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-		timer = self:ScheduleTimer("QuartermasterKoratiteDeath", 30)
-	end
+function mod:EntropyShield(args)
+	self:Message(args.spellId, "cyan")
+	self:CDBar(args.spellId, 26.7)
+	self:Nameplate(args.spellId, 26.7, args.sourceGUID)
+	self:PlaySound(args.spellId, "info")
+	self:ScheduleCallback(209801, 30, function() self:QuartermasterKoratiteDeath() end)
+end
 
-	function mod:EntropyShield(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "cyan")
-		self:CDBar(args.spellId, 26.7)
-		self:Nameplate(args.spellId, 26.7, args.sourceGUID)
-		self:PlaySound(args.spellId, "info")
-		timer = self:ScheduleTimer("QuartermasterKoratiteDeath", 30)
-	end
-
-	function mod:QuartermasterKoratiteDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(426893) -- Bounding Void
-		self:StopBar(450628) -- Entropy Shield
-		if args then
-			self:ClearNameplate(args.destGUID)
-		end
+function mod:QuartermasterKoratiteDeath(args)
+	self:CancelCallback(209801)
+	self:StopBar(426893) -- Bounding Void
+	self:StopBar(450628) -- Entropy Shield
+	if args then
+		self:ClearNameplate(args.destGUID)
 	end
 end
 

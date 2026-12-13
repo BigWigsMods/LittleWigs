@@ -77,7 +77,7 @@ do
 		if not self:IsSecret(spellId) and spellId == 1242877 then -- Activated Portal
 			-- portal spawns 5 seconds after this cast, then lasts for 30 seconds
 			self:CDBar("delivery_portal", {5, 49.4}, L.delivery_portal, L.delivery_portal_icon)
-			self:ScheduleTimer(deliveryPortalSpawned, 5)
+			self:ScheduleCallback(1242877, 5, deliveryPortalSpawned)
 		end
 	end
 end

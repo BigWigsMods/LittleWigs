@@ -353,148 +353,112 @@ end
 
 -- Ixin
 
-do
-	local timer
+function mod:IxinEngaged(guid)
+	self:CDBar(434824, 5.3) -- Web Spray
+	self:Nameplate(434824, 5.3, guid) -- Web Spray
+	self:CDBar(434802, 11.1) -- Horrifying Shrill
+	self:Nameplate(434802, 11.1, guid) -- Horrifying Shrill
+	self:ScheduleCallback(217531, 30, function() self:IxinDeath(nil, guid) end)
+end
 
-	function mod:IxinEngaged(guid)
-		self:CDBar(434824, 5.3) -- Web Spray
-		self:Nameplate(434824, 5.3, guid) -- Web Spray
-		self:CDBar(434802, 11.1) -- Horrifying Shrill
-		self:Nameplate(434802, 11.1, guid) -- Horrifying Shrill
-		timer = self:ScheduleTimer("IxinDeath", 30, nil, guid)
-	end
+function mod:IxinWebSpray(guid)
+	self:ScheduleCallback(217531, 30, function() self:IxinDeath(nil, guid) end)
+end
 
-	function mod:IxinWebSpray(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		timer = self:ScheduleTimer("IxinDeath", 30, nil, guid)
-	end
+function mod:HorrifyingShrill(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "red", CL.casting:format(args.spellName))
+	self:Nameplate(args.spellId, 0.0, sourceGUID)
+	self:ScheduleCallback(217531, 30, function() self:IxinDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "warning")
+end
 
-	function mod:HorrifyingShrill(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red", CL.casting:format(args.spellName))
-		self:Nameplate(args.spellId, 0.0, args.sourceGUID)
-		timer = self:ScheduleTimer("IxinDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "warning")
-	end
+function mod:HorrifyingShrillInterrupt(args)
+	self:CDBar(434802, 20.6)
+	self:Nameplate(434802, 20.6, args.destGUID)
+end
 
-	function mod:HorrifyingShrillInterrupt(args)
-		self:CDBar(434802, 20.6)
-		self:Nameplate(434802, 20.6, args.destGUID)
-	end
+function mod:HorrifyingShrillSuccess(args)
+	self:CDBar(args.spellId, 20.6)
+	self:Nameplate(args.spellId, 20.6, args.sourceGUID)
+end
 
-	function mod:HorrifyingShrillSuccess(args)
-		self:CDBar(args.spellId, 20.6)
-		self:Nameplate(args.spellId, 20.6, args.sourceGUID)
-	end
-
-	function mod:IxinDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(434824) -- Web Spray
-		self:StopBar(434802) -- Horrifying Shrill
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:IxinDeath(args, guidFromTimer)
+	self:CancelCallback(217531)
+	self:StopBar(434824) -- Web Spray
+	self:StopBar(434802) -- Horrifying Shrill
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 -- Nakt
 
-do
-	local timer
+function mod:NaktEngaged(guid)
+	self:CDBar(438877, 10.3) -- Call of the Brood
+	self:Nameplate(438877, 10.3, guid) -- Call of the Brood
+	self:CDBar(434824, 15.3) -- Web Spray
+	self:Nameplate(434824, 15.3, guid) -- Web Spray
+	self:ScheduleCallback(218324, 30, function() self:NaktDeath(nil, guid) end)
+end
 
-	function mod:NaktEngaged(guid)
-		self:CDBar(438877, 10.3) -- Call of the Brood
-		self:Nameplate(438877, 10.3, guid) -- Call of the Brood
-		self:CDBar(434824, 15.3) -- Web Spray
-		self:Nameplate(434824, 15.3, guid) -- Web Spray
-		timer = self:ScheduleTimer("NaktDeath", 30, nil, guid)
-	end
+function mod:NaktWebSpray(guid)
+	self:ScheduleCallback(218324, 30, function() self:NaktDeath(nil, guid) end)
+end
 
-	function mod:NaktWebSpray(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		timer = self:ScheduleTimer("NaktDeath", 30, nil, guid)
-	end
+function mod:CallOfTheBrood(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "cyan")
+	self:CDBar(args.spellId, 20.9)
+	self:Nameplate(args.spellId, 20.9, sourceGUID)
+	self:ScheduleCallback(218324, 30, function() self:NaktDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "info")
+end
 
-	function mod:CallOfTheBrood(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "cyan")
-		self:CDBar(args.spellId, 20.9)
-		self:Nameplate(args.spellId, 20.9, args.sourceGUID)
-		timer = self:ScheduleTimer("NaktDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "info")
-	end
-
-	function mod:NaktDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(434824) -- Web Spray
-		self:StopBar(438877) -- Call of the Brood
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:NaktDeath(args, guidFromTimer)
+	self:CancelCallback(218324)
+	self:StopBar(434824) -- Web Spray
+	self:StopBar(438877) -- Call of the Brood
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 -- Atik
 
+function mod:AtikEngaged(guid)
+	self:CDBar(434824, 3.5) -- Web Spray
+	self:Nameplate(434824, 3.5, guid) -- Web Spray
+	self:CDBar(438826, 8.4) -- Poisonous Cloud
+	self:Nameplate(438826, 8.4, guid) -- Poisonous Cloud
+	self:ScheduleCallback(217533, 30, function() self:AtikDeath(nil, guid) end)
+end
+
+function mod:AtikWebSpray(guid)
+	self:ScheduleCallback(217533, 30, function() self:AtikDeath(nil, guid) end)
+end
+
+function mod:PoisonousCloud(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 15.7)
+	self:Nameplate(args.spellId, 15.7, sourceGUID)
+	self:ScheduleCallback(217533, 30, function() self:AtikDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alert")
+end
+
 do
-	local timer
-
-	function mod:AtikEngaged(guid)
-		self:CDBar(434824, 3.5) -- Web Spray
-		self:Nameplate(434824, 3.5, guid) -- Web Spray
-		self:CDBar(438826, 8.4) -- Poisonous Cloud
-		self:Nameplate(438826, 8.4, guid) -- Poisonous Cloud
-		timer = self:ScheduleTimer("AtikDeath", 30, nil, guid)
-	end
-
-	function mod:AtikWebSpray(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		timer = self:ScheduleTimer("AtikDeath", 30, nil, guid)
-	end
-
-	function mod:PoisonousCloud(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 15.7)
-		self:Nameplate(args.spellId, 15.7, args.sourceGUID)
-		timer = self:ScheduleTimer("AtikDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-	end
-
-	do
-		local prev = 0
-		function mod:PoisonousCloudDamage(args)
-			if self:Me(args.destGUID) and args.time - prev > 2.5 then -- ticks every 1s
-				prev = args.time
-				self:PersonalMessage(438826, "underyou")
-				self:PlaySound(438826, "underyou")
-			end
+	local prev = 0
+	function mod:PoisonousCloudDamage(args)
+		if self:Me(args.destGUID) and args.time - prev > 2.5 then -- ticks every 1s
+			prev = args.time
+			self:PersonalMessage(438826, "underyou")
+			self:PlaySound(438826, "underyou")
 		end
 	end
+end
 
-	function mod:AtikDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(434824) -- Web Spray
-		self:StopBar(438826) -- Poisonous Cloud
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:AtikDeath(args, guidFromTimer)
+	self:CancelCallback(217533)
+	self:StopBar(434824) -- Web Spray
+	self:StopBar(438826) -- Poisonous Cloud
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 -- Bloodworker

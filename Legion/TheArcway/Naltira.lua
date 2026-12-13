@@ -90,14 +90,12 @@ end
 
 do
 	local targets = {}
-	local function printTarget(self, spellId)
-		self:TargetMessageOld(spellId, self:ColorName(targets), "yellow", "warning")
-	end
-
 	function mod:TangledWebApplied(args)
 		targets[#targets+1] = args.destName
 		if #targets == 1 then
-			self:ScheduleTimer(printTarget, 0.1, self, args.spellId)
+			self:ScheduleCallback(200284, 0.1, function()
+				self:TargetMessageOld(200284, self:ColorName(targets), "yellow", "warning")
+			end)
 			self:CDBar(args.spellId, webCount == 1 and 26 or 21)
 			webCount = webCount + 1
 		end

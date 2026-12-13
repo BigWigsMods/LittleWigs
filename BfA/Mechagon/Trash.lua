@@ -839,66 +839,53 @@ function mod:SpiderTankEngaged(guid)
 	self:Nameplate(293986, 5.1, guid) -- Sonic Pulse
 end
 
-do
-	local timer
+function mod:BlastatronX80Engaged(guid)
+	-- Sonic Pulse is cast immediately
+	self:CDBar(295169, 12.1) -- Capacitor Discharge
+	self:Nameplate(295169, 12.1, guid) -- Capacitor Discharge
+	self:ScheduleCallback(151476, 30, function() self:BlastatronX80Death() end)
+end
 
-	function mod:BlastatronX80Engaged(guid)
-		-- Sonic Pulse is cast immediately
-		self:CDBar(295169, 12.1) -- Capacitor Discharge
-		self:Nameplate(295169, 12.1, guid) -- Capacitor Discharge
-		timer = self:ScheduleTimer("BlastatronX80Death", 30)
+function mod:SonicPulse(args)
+	self:Message(args.spellId, "red")
+	if self:MobId(args.sourceGUID) == 151476 then -- Blastatron X-80
+		if not self:IsMobEngaged(args.sourceGUID) then
+			-- this cast can beat the engage callback, so trigger it manually
+			self:BlastatronX80Engaged(args.sourceGUID)
+		else
+			self:ScheduleCallback(151476, 30, function() self:BlastatronX80Death() end)
+		end
+		self:CDBar(args.spellId, 6.0)
+		self:Nameplate(args.spellId, 6.0, args.sourceGUID)
+	else -- 144296, Spider Tank
+		self:Nameplate(args.spellId, 13.3, args.sourceGUID)
 	end
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:SonicPulse(args)
-		self:Message(args.spellId, "red")
-		if self:MobId(args.sourceGUID) == 151476 then -- Blastatron X-80
-			if timer then
-				self:CancelTimer(timer)
-			end
-			if not self:IsMobEngaged(args.sourceGUID) then
-				-- this cast can beat the engage callback, so trigger it manually
-				self:BlastatronX80Engaged(args.sourceGUID)
-			else
-				timer = self:ScheduleTimer("BlastatronX80Death", 30)
-			end
-			self:CDBar(args.spellId, 6.0)
-			self:Nameplate(args.spellId, 6.0, args.sourceGUID)
-		else -- 144296, Spider Tank
-			self:Nameplate(args.spellId, 13.3, args.sourceGUID)
-		end
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:CapacitorDischarge(args)
+	self:Message(args.spellId, "yellow")
+	self:Bar(args.spellId, 4, CL.count:format(args.spellName, 1))
+	self:Bar(args.spellId, 8, CL.count:format(args.spellName, 2))
+	self:Bar(args.spellId, 12, CL.count:format(args.spellName, 3))
+	self:CDBar(293986, 12.01) -- Sonic Pulse
+	self:Nameplate(293986, 12.01, args.sourceGUID) -- Sonic Pulse
+	self:CDBar(args.spellId, 27.4)
+	self:Nameplate(args.spellId, 27.4, args.sourceGUID)
+	self:ScheduleCallback(151476, 30, function() self:BlastatronX80Death() end)
+	self:PlaySound(args.spellId, "long")
+end
 
-	function mod:CapacitorDischarge(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:Bar(args.spellId, 4, CL.count:format(args.spellName, 1))
-		self:Bar(args.spellId, 8, CL.count:format(args.spellName, 2))
-		self:Bar(args.spellId, 12, CL.count:format(args.spellName, 3))
-		self:CDBar(293986, 12.01) -- Sonic Pulse
-		self:Nameplate(293986, 12.01, args.sourceGUID) -- Sonic Pulse
-		self:CDBar(args.spellId, 27.4)
-		self:Nameplate(args.spellId, 27.4, args.sourceGUID)
-		timer = self:ScheduleTimer("BlastatronX80Death", 30)
-		self:PlaySound(args.spellId, "long")
-	end
-
-	function mod:BlastatronX80Death(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(293986) -- Sonic Pulse
-		self:StopBar(295169) -- Capacitor Discharge
-		local capacitorDischarge = self:SpellName(295169)
-		self:StopBar(CL.count:format(capacitorDischarge, 1))
-		self:StopBar(CL.count:format(capacitorDischarge, 2))
-		self:StopBar(CL.count:format(capacitorDischarge, 3))
-		if args then
-			self:ClearNameplate(args.destGUID)
-		end
+function mod:BlastatronX80Death(args)
+	self:CancelCallback(151476)
+	self:StopBar(293986) -- Sonic Pulse
+	self:StopBar(295169) -- Capacitor Discharge
+	local capacitorDischarge = self:SpellName(295169)
+	self:StopBar(CL.count:format(capacitorDischarge, 1))
+	self:StopBar(CL.count:format(capacitorDischarge, 2))
+	self:StopBar(CL.count:format(capacitorDischarge, 3))
+	if args then
+		self:ClearNameplate(args.destGUID)
 	end
 end
 

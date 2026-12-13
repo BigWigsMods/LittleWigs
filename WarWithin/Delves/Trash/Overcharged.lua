@@ -111,79 +111,61 @@ end
 
 -- Overcharged Bot
 
-do
-	local timer
+function mod:OverchargedBotEngaged(guid)
+	self:CDBar(455380, 3.4) -- Sprocket Punch
+	self:Nameplate(455380, 3.4, guid) -- Sprocket Punch
+	self:CDBar(1220472, 5.8) -- Overcharge
+	self:Nameplate(1220472, 5.8, guid) -- Overcharge
+	self:CDBar(455613, 8.1) -- Crankshaft Assault
+	self:Nameplate(455613, 8.1, guid) -- Crankshaft Assault
+	self:CDBar(1220665, 19.0) -- Overcharged Slam
+	self:Nameplate(1220665, 19.0, guid) -- Overcharged Slam
+	self:ScheduleCallback(236838, 20, function() self:OverchargedBotDeath(nil, guid) end)
+end
 
-	function mod:OverchargedBotEngaged(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(455380, 3.4) -- Sprocket Punch
-		self:Nameplate(455380, 3.4, guid) -- Sprocket Punch
-		self:CDBar(1220472, 5.8) -- Overcharge
-		self:Nameplate(1220472, 5.8, guid) -- Overcharge
-		self:CDBar(455613, 8.1) -- Crankshaft Assault
-		self:Nameplate(455613, 8.1, guid) -- Crankshaft Assault
-		self:CDBar(1220665, 19.0) -- Overcharged Slam
-		self:Nameplate(1220665, 19.0, guid) -- Overcharged Slam
-		timer = self:ScheduleTimer("OverchargedBotDeath", 20, nil, guid)
-	end
+function mod:SprocketPunch(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "purple")
+	self:CDBar(args.spellId, 8.5)
+	self:Nameplate(args.spellId, 8.5, sourceGUID)
+	self:ScheduleCallback(236838, 30, function() self:OverchargedBotDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:SprocketPunch(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "purple")
-		self:CDBar(args.spellId, 8.5)
-		self:Nameplate(args.spellId, 8.5, args.sourceGUID)
-		timer = self:ScheduleTimer("OverchargedBotDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:CrankshaftAssault(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 20.6)
+	self:Nameplate(args.spellId, 20.6, sourceGUID)
+	self:ScheduleCallback(236838, 30, function() self:OverchargedBotDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "long")
+end
 
-	function mod:CrankshaftAssault(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 20.6)
-		self:Nameplate(args.spellId, 20.6, args.sourceGUID)
-		timer = self:ScheduleTimer("OverchargedBotDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "long")
+function mod:Overcharge(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "red", CL.casting:format(args.spellName))
+	self:CDBar(args.spellId, 18.2)
+	self:Nameplate(args.spellId, 18.2, sourceGUID)
+	self:ScheduleCallback(236838, 30, function() self:OverchargedBotDeath(nil, sourceGUID) end)
+	if self:Interrupter() then
+		self:PlaySound(args.spellId, "warning")
 	end
+end
 
-	function mod:Overcharge(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red", CL.casting:format(args.spellName))
-		self:CDBar(args.spellId, 18.2)
-		self:Nameplate(args.spellId, 18.2, args.sourceGUID)
-		timer = self:ScheduleTimer("OverchargedBotDeath", 30, nil, args.sourceGUID)
-		if self:Interrupter() then
-			self:PlaySound(args.spellId, "warning")
-		end
-	end
+function mod:OverchargedSlam(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "orange")
+	self:CDBar(args.spellId, 20.7)
+	self:Nameplate(args.spellId, 20.7, sourceGUID)
+	self:ScheduleCallback(236838, 30, function() self:OverchargedBotDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:OverchargedSlam(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:CDBar(args.spellId, 20.7)
-		self:Nameplate(args.spellId, 20.7, args.sourceGUID)
-		timer = self:ScheduleTimer("OverchargedBotDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
-
-	function mod:OverchargedBotDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(455380) -- Sprocket Punch
-		self:StopBar(455613) -- Crankshaft Assault
-		self:StopBar(1220472) -- Overcharge
-		self:StopBar(1220665) -- Overcharged Slam
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:OverchargedBotDeath(args, guidFromTimer)
+	self:CancelCallback(236838)
+	self:StopBar(455380) -- Sprocket Punch
+	self:StopBar(455613) -- Crankshaft Assault
+	self:StopBar(1220472) -- Overcharge
+	self:StopBar(1220665) -- Overcharged Slam
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end

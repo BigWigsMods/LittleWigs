@@ -418,139 +418,103 @@ end
 
 -- Ascendant Vis'coxria
 
-do
-	local timer
+function mod:AscendantViscoxriaEngaged(guid)
+	self:CDBar(451119, 7.1) -- Abyssal Blast
+	self:Nameplate(451119, 7.1, guid) -- Abyssal Blast
+	self:CDBar(451102, 13.1) -- Shadowy Decay
+	self:Nameplate(451102, 13.1, guid) -- Shadowy Decay
+	self:ScheduleCallback(211261, 30, function() self:AscendantViscoxriaDeath(nil, guid) end)
+end
 
-	function mod:AscendantViscoxriaEngaged(guid)
-		self:CDBar(451119, 7.1) -- Abyssal Blast
-		self:Nameplate(451119, 7.1, guid) -- Abyssal Blast
-		self:CDBar(451102, 13.1) -- Shadowy Decay
-		self:Nameplate(451102, 13.1, guid) -- Shadowy Decay
-		timer = self:ScheduleTimer("AscendantViscoxriaDeath", 30, nil, guid)
-	end
+function mod:ShadowyDecay(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 27.8)
+	self:Nameplate(args.spellId, 27.8, sourceGUID)
+	self:ScheduleCallback(211261, 30, function() self:AscendantViscoxriaDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alert")
+end
 
-	function mod:ShadowyDecay(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 27.8)
-		self:Nameplate(args.spellId, 27.8, args.sourceGUID)
-		timer = self:ScheduleTimer("AscendantViscoxriaDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-	end
+function mod:AbyssalBlastAscendantViscoxria(guid)
+	self:ScheduleCallback(211261, 30, function() self:AscendantViscoxriaDeath(nil, guid) end)
+end
 
-	function mod:AbyssalBlastAscendantViscoxria(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		timer = self:ScheduleTimer("AscendantViscoxriaDeath", 30, nil, guid)
-	end
-
-	function mod:AscendantViscoxriaDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(451119) -- Abyssal Blast
-		self:StopBar(451102) -- Shadowy Decay
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:AscendantViscoxriaDeath(args, guidFromTimer)
+	self:CancelCallback(211261)
+	self:StopBar(451119) -- Abyssal Blast
+	self:StopBar(451102) -- Shadowy Decay
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 -- Deathscreamer Iken'tak
 
+function mod:DeathscreamerIkentakEngaged(guid)
+	self:CDBar(451119, 4.5) -- Abyssal Blast
+	self:Nameplate(451119, 4.5, guid) -- Abyssal Blast
+	self:CDBar(450854, 10.6) -- Dark Orb
+	self:Nameplate(450854, 10.6, guid) -- Dark Orb
+	self:ScheduleCallback(211263, 30, function() self:DeathscreamerIkentakDeath(nil, guid) end)
+end
+
+function mod:DarkOrb(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "orange")
+	self:CDBar(args.spellId, 24.2)
+	self:Nameplate(args.spellId, 24.2, sourceGUID)
+	self:ScheduleCallback(211263, 30, function() self:DeathscreamerIkentakDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
+
 do
-	local timer
-
-	function mod:DeathscreamerIkentakEngaged(guid)
-		self:CDBar(451119, 4.5) -- Abyssal Blast
-		self:Nameplate(451119, 4.5, guid) -- Abyssal Blast
-		self:CDBar(450854, 10.6) -- Dark Orb
-		self:Nameplate(450854, 10.6, guid) -- Dark Orb
-		timer = self:ScheduleTimer("DeathscreamerIkentakDeath", 30, nil, guid)
-	end
-
-	function mod:DarkOrb(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:CDBar(args.spellId, 24.2)
-		self:Nameplate(args.spellId, 24.2, args.sourceGUID)
-		timer = self:ScheduleTimer("DeathscreamerIkentakDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
-
-	do
-		local prev = 0
-		function mod:DarkScarsApplied(args)
-			if self:Me(args.destGUID) and args.time - prev > 1.5 then -- 1s stack rate
-				prev = args.time
-				self:StackMessage(args.spellId, "blue", args.destName, args.amount, 1)
-				self:PlaySound(args.spellId, "underyou")
-			end
+	local prev = 0
+	function mod:DarkScarsApplied(args)
+		if self:Me(args.destGUID) and args.time - prev > 1.5 then -- 1s stack rate
+			prev = args.time
+			self:StackMessage(args.spellId, "blue", args.destName, args.amount, 1)
+			self:PlaySound(args.spellId, "underyou")
 		end
 	end
+end
 
-	function mod:AbyssalBlastDeathscreamerIkentak(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		timer = self:ScheduleTimer("DeathscreamerIkentakDeath", 30, nil, guid)
-	end
+function mod:AbyssalBlastDeathscreamerIkentak(guid)
+	self:ScheduleCallback(211263, 30, function() self:DeathscreamerIkentakDeath(nil, guid) end)
+end
 
-	function mod:DeathscreamerIkentakDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(451119) -- Abyssal Blast
-		self:StopBar(450854) -- Dark Orb
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:DeathscreamerIkentakDeath(args, guidFromTimer)
+	self:CancelCallback(211263)
+	self:StopBar(451119) -- Abyssal Blast
+	self:StopBar(450854) -- Dark Orb
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 -- Ixkreten the Unbreakable
 
-do
-	local timer
+function mod:IxkretenTheUnbreakableEngaged(guid)
+	self:CDBar(451119, 4.3) -- Abyssal Blast
+	self:Nameplate(451119, 4.3, guid) -- Abyssal Blast
+	self:CDBar(451117, 10.4) -- Terrifying Slam
+	self:Nameplate(451117, 10.4, guid) -- Terrifying Slam
+	self:ScheduleCallback(211262, 30, function() self:IxkretenTheUnbreakableDeath(nil, guid) end)
+end
 
-	function mod:IxkretenTheUnbreakableEngaged(guid)
-		self:CDBar(451119, 4.3) -- Abyssal Blast
-		self:Nameplate(451119, 4.3, guid) -- Abyssal Blast
-		self:CDBar(451117, 10.4) -- Terrifying Slam
-		self:Nameplate(451117, 10.4, guid) -- Terrifying Slam
-		timer = self:ScheduleTimer("IxkretenTheUnbreakableDeath", 30, nil, guid)
-	end
+function mod:TerrifyingSlam(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "purple")
+	self:CDBar(args.spellId, 26.6)
+	self:Nameplate(args.spellId, 26.6, sourceGUID)
+	self:ScheduleCallback(211262, 30, function() self:IxkretenTheUnbreakableDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:TerrifyingSlam(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "purple")
-		self:CDBar(args.spellId, 26.6)
-		self:Nameplate(args.spellId, 26.6, args.sourceGUID)
-		timer = self:ScheduleTimer("IxkretenTheUnbreakableDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:AbyssalBlastIxkretenTheUnbreakable(guid)
+	self:ScheduleCallback(211262, 30, function() self:IxkretenTheUnbreakableDeath(nil, guid) end)
+end
 
-	function mod:AbyssalBlastIxkretenTheUnbreakable(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		timer = self:ScheduleTimer("IxkretenTheUnbreakableDeath", 30, nil, guid)
-	end
-
-	function mod:IxkretenTheUnbreakableDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(451119) -- Abyssal Blast
-		self:StopBar(451117) -- Terrifying Slam
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:IxkretenTheUnbreakableDeath(args, guidFromTimer)
+	self:CancelCallback(211262)
+	self:StopBar(451119) -- Abyssal Blast
+	self:StopBar(451117) -- Terrifying Slam
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 -- Sureki Militant
@@ -681,51 +645,40 @@ end
 
 -- Nightfall Dark Architect
 
+function mod:NightfallDarkArchitectEngaged(guid)
+	self:CDBar(431349, 7.3) -- Tormenting Eruption
+	self:Nameplate(431349, 7.3, guid) -- Tormenting Eruption
+	self:ScheduleCallback(213885, 30, function() self:NightfallDarkArchitectDeath(nil, guid) end)
+end
+
 do
-	local timer
+	local playerList = {}
 
-	function mod:NightfallDarkArchitectEngaged(guid)
-		self:CDBar(431349, 7.3) -- Tormenting Eruption
-		self:Nameplate(431349, 7.3, guid) -- Tormenting Eruption
-		timer = self:ScheduleTimer("NightfallDarkArchitectDeath", 30, nil, guid)
+	function mod:TormentingEruption(args)
+		local sourceGUID = args.sourceGUID
+		playerList = {}
+		self:CDBar(args.spellId, 14.6)
+		self:Nameplate(args.spellId, 14.6, sourceGUID)
+		self:ScheduleCallback(213885, 30, function() self:NightfallDarkArchitectDeath(nil, sourceGUID) end)
 	end
 
-	do
-		local playerList = {}
-
-		function mod:TormentingEruption(args)
-			if timer then
-				self:CancelTimer(timer)
-			end
-			playerList = {}
-			self:CDBar(args.spellId, 14.6)
-			self:Nameplate(args.spellId, 14.6, args.sourceGUID)
-			timer = self:ScheduleTimer("NightfallDarkArchitectDeath", 30, nil, args.sourceGUID)
-		end
-
-		function mod:TormentingEruptionApplied(args)
-			playerList[#playerList + 1] = args.destName
-			self:TargetsMessage(431349, "red", playerList, 2)
-			self:PlaySound(431349, "alarm", nil, playerList)
-		end
+	function mod:TormentingEruptionApplied(args)
+		playerList[#playerList + 1] = args.destName
+		self:TargetsMessage(431349, "red", playerList, 2)
+		self:PlaySound(431349, "alarm", nil, playerList)
 	end
+end
 
-	function mod:UsherReinforcements(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "cyan")
-		-- cast at 75%, 50%, 25%
-		timer = self:ScheduleTimer("NightfallDarkArchitectDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "info")
-	end
+function mod:UsherReinforcements(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "cyan")
+	-- cast at 75%, 50%, 25%
+	self:ScheduleCallback(213885, 30, function() self:NightfallDarkArchitectDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "info")
+end
 
-	function mod:NightfallDarkArchitectDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(431349) -- Tormenting Eruption
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:NightfallDarkArchitectDeath(args, guidFromTimer)
+	self:CancelCallback(213885)
+	self:StopBar(431349) -- Tormenting Eruption
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end

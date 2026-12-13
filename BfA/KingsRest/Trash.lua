@@ -595,7 +595,7 @@ do
 	function mod:PoisonBarrageApplied(args)
 		playerList[#playerList+1] = args.destName
 		if #playerList == 1 then
-			self:SimpleTimer(announceDebuffs, 0.2)
+			self:ScheduleCallback(270507, 0.2, announceDebuffs)
 		end
 		if self:Me(args.destGUID) then
 			isOnMe = true

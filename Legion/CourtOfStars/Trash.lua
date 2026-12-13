@@ -265,7 +265,7 @@ function mod:OnBossEnable()
 
 	self:RegisterEvent("CHAT_MSG_MONSTER_SAY")
 	-- If this module enables via mouseover, we don't want to register the same event during dispatch
-	self:SimpleTimer(function() self:RegisterEvent("UPDATE_MOUSEOVER_UNIT") end, 0)
+	self:ScheduleCallback(1, 0, function() self:RegisterEvent("UPDATE_MOUSEOVER_UNIT") end)
 	self:RegisterMessage("BigWigs_BossComm")
 	self:RegisterMessage("DBM_AddonMessage") -- Catch DBM clues
 
@@ -652,7 +652,7 @@ do
 				end
 			end
 			if delayAnnouncement then
-				self:ScheduleTimer(announceUsable, 0.3, self, id, item)
+				self:ScheduleCallback(id, 0.3, function() announceUsable(self, id, item) end)
 			else
 				announceUsable(self, id, item)
 			end
@@ -828,7 +828,11 @@ do
 	function mod:SealMagic(args)
 		playerList[#playerList + 1] = args.destName
 		if #playerList == 1 then
-			self:ScheduleTimer("TargetMessageOld", 0.3, args.spellId, args.destName, "orange", not throttleMessages(args.spellId) and "alert", nil, nil, self:Dispeller("magic"))
+			local destName = args.destName
+			local throttled = throttleMessages(209404)
+			self:ScheduleCallback(209404, 0.3, function()
+				self:TargetMessageOld(209404, destName, "orange", not throttled and "alert", nil, nil, self:Dispeller("magic"))
+			end)
 		end
 	end
 end

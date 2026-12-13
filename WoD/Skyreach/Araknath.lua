@@ -182,9 +182,9 @@ function mod:EnergizeTimeline(eventInfo) -- Beams
 		msg = barText,
 		key = 154162,
 		callback = function()
-			self:ScheduleTimer(function()
+			self:ScheduleCallback(154162, 8, function()
 				self:Message(154162, "yellow", barText)
-			end, 8)
+			end)
 			self:StopBlizzMessages(1)
 			self:CastBar(154162, 8, 3, nil, eventInfo.id)
 			self:Message(154162, "yellow", self:GetRename(154162, 2))

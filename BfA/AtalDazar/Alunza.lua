@@ -62,18 +62,17 @@ end
 --
 
 do
-	local taintedBloodCheck, name, onMe = nil, mod:SpellName(255558), false
+	local name, onMe = mod:SpellName(255558), false
 
-	local function checkForTaintedBlood(self, firstCheck)
+	local function checkForTaintedBlood(firstCheck)
 		if not onMe then
-			self:Message(255558, "blue", CL.no:format(name))
+			mod:Message(255558, "blue", CL.no:format(name))
 			if not firstCheck then -- avoid spamming warning
-				self:PlaySound(255558, "warning", "runin")
+				mod:PlaySound(255558, "warning", "runin")
 			end
-			taintedBloodCheck = self:ScheduleTimer(checkForTaintedBlood, 1.5, self)
+			mod:ScheduleCallback(255558, 1.5, checkForTaintedBlood)
 		else
-			self:Message(255558, "green", CL.you:format(name))
-			taintedBloodCheck = nil
+			mod:Message(255558, "green", CL.you:format(name))
 		end
 	end
 
@@ -84,15 +83,15 @@ do
 		self:CastBar(args.spellId, 4)
 		transfusionCount = transfusionCount + 1
 		self:CDBar(args.spellId, 34.0, CL.count:format(args.spellName, transfusionCount))
-		checkForTaintedBlood(self, true)
+		checkForTaintedBlood(true)
 	end
 
 	function mod:TaintedBloodApplied(args)
 		if self:Me(args.destGUID) then
 			onMe = true
-			if taintedBloodCheck then -- immediately check and give the positive message
-				self:CancelTimer(taintedBloodCheck)
-				checkForTaintedBlood(self)
+			if self:HasCallback(255558) then -- immediately check and give the positive message
+				self:CancelCallback(255558)
+				checkForTaintedBlood()
 			end
 		end
 	end
@@ -104,10 +103,7 @@ do
 	end
 
 	function mod:TransfusionSuccess()
-		if taintedBloodCheck then
-			self:CancelTimer(taintedBloodCheck)
-			taintedBloodCheck = nil
-		end
+		self:CancelCallback(255558)
 	end
 end
 

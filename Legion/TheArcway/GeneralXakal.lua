@@ -40,7 +40,7 @@ function mod:OnEngage()
 	self:CDBar(197776, 6) -- Fel Fissure
 	self:CDBar(212030, 13) -- Shadow Slash
 	self:CDBar("dread_felbat", 20, L.dread_felbat, L.dread_felbat_icon) -- Dread Felbat
-	self:ScheduleTimer("DreadFelbats", 20) -- starts at 20, bat comes down after ~5s, next set +32s
+	self:ScheduleCallback(1, 20, function() self:DreadFelbats() end) -- starts at 20, bat comes down after ~5s, next set +32s
 	self:CDBar(197810, 36) -- Wicked Slam
 end
 
@@ -51,7 +51,7 @@ end
 function mod:DreadFelbats()
 	self:MessageOld("dread_felbat", "cyan", "info", CL.soon:format(self:SpellName(L.dread_felbat)), false)
 	self:CDBar("dread_felbat", 31.5, L.dread_felbat, L.dread_felbat_icon)
-	self:ScheduleTimer("DreadFelbats", 31.5)
+	self:ScheduleCallback(1, 31.5, function() self:DreadFelbats() end)
 end
 
 function mod:FelFissure(args)

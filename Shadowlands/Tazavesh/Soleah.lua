@@ -182,7 +182,6 @@ end
 
 do
 	local hyperlightJoltCount = 1
-	local timer = nil
 
 	function mod:PowerOverwhelming(args)
 		if self:GetStage() ~= 2 then -- reload protection
@@ -195,26 +194,20 @@ do
 		self:PlaySound(args.spellId, "long")
 	end
 
-	do
-		local function warnHyperlightJolt()
-			timer = nil
-			mod:Message(350875, "red", CL.count:format(mod:SpellName(350875), hyperlightJoltCount))
-			hyperlightJoltCount = hyperlightJoltCount + 1
-			mod:PlaySound(350875, "info")
-		end
+	local function warnHyperlightJolt()
+		mod:Message(350875, "red", CL.count:format(mod:SpellName(350875), hyperlightJoltCount))
+		hyperlightJoltCount = hyperlightJoltCount + 1
+		mod:PlaySound(350875, "info")
+	end
 
-		function mod:HyperlightJolt(args)
-			-- if the previous Hyperlight Jolt cleared the last Relic, this cast will be immediately canceled
-			-- as Power Overwhelming is removed.
-			timer = self:ScheduleTimer(warnHyperlightJolt, 0.2)
-		end
+	function mod:HyperlightJolt(args)
+		-- if the previous Hyperlight Jolt cleared the last Relic, this cast will be immediately canceled
+		-- as Power Overwhelming is removed.
+		self:ScheduleCallback(350875, 0.2, warnHyperlightJolt)
 	end
 
 	function mod:PowerOverwhelmingRemoved(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
+		self:CancelCallback(350875)
 		self:Message(args.spellId, "green", CL.over:format(args.spellName))
 		if powerOverwhelmingCount % 2 == 0 then
 			energyFragmentationRemaining = 2

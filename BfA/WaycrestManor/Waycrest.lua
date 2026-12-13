@@ -71,22 +71,18 @@ end
 
 -- Stages
 
-do
-	local function warnLadyWacrest(self)
-		self:Message("stages", "cyan", CL.other:format(self:SpellName(-17773), CL.teleport), "achievement_character_undead_female") -- Lady Waycrest: Teleport
-		self:PlaySound("stages", "long")
-	end
-
-	function mod:VitalityTransfer(args)
-		vitalityTransferCount = vitalityTransferCount + 1
-		if vitalityTransferCount == 3 then
-			self:SetStage(2)
-			self:Message("stages", "cyan", CL.incoming:format(args.sourceName), "achievement_character_undead_female")
-			self:PlaySound("stages", "info")
-			self:Bar("stages", 7.5, CL.other:format(args.sourceName, CL.teleport), "achievement_character_undead_female")
-			self:ScheduleTimer(warnLadyWacrest, 7.5, self, CL.other:format(args.sourceName, CL.teleport))
-			self:StopBar(268306) -- Discordant Cadenza
-		end
+function mod:VitalityTransfer(args)
+	vitalityTransferCount = vitalityTransferCount + 1
+	if vitalityTransferCount == 3 then
+		self:SetStage(2)
+		self:Message("stages", "cyan", CL.incoming:format(args.sourceName), "achievement_character_undead_female")
+		self:PlaySound("stages", "info")
+		self:Bar("stages", 7.5, CL.other:format(args.sourceName, CL.teleport), "achievement_character_undead_female")
+		self:ScheduleCallback(261446, 7.5, function()
+			self:Message("stages", "cyan", CL.other:format(self:SpellName(-17773), CL.teleport), "achievement_character_undead_female") -- Lady Waycrest: Teleport
+			self:PlaySound("stages", "long")
+		end)
+		self:StopBar(268306) -- Discordant Cadenza
 	end
 end
 

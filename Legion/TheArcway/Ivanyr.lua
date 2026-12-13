@@ -40,7 +40,9 @@ do
 	function mod:NetherLink(args)
 		list[#list+1] = args.destName
 		if #list == 1 then
-			self:ScheduleTimer("TargetMessageOld", 0.1, args.spellId, list, "yellow", "info")
+			self:ScheduleCallback(196805, 0.1, function()
+				self:TargetMessageOld(196805, list, "yellow", "info")
+			end)
 			self:CDBar(args.spellId, 33)
 		end
 	end
@@ -48,15 +50,12 @@ end
 
 do
 	local targets = {}
-
-	local function printTarget(self, spellId)
-		self:TargetMessageOld(spellId, self:ColorName(targets), "orange", "alarm", nil, nil, true)
-	end
-
 	function mod:VolatileMagicApplied(args)
 		targets[#targets+1] = args.destName
 		if #targets == 1 then
-			self:ScheduleTimer(printTarget, 0.1, self, args.spellId)
+			self:ScheduleCallback(196562, 0.1, function()
+				self:TargetMessageOld(196562, self:ColorName(targets), "orange", "alarm", nil, nil, true)
+			end)
 			self:Bar(args.spellId, 4, ("<%s>"):format(args.spellName))
 			self:CDBar(args.spellId, 35)
 		end

@@ -186,9 +186,9 @@ do
 		end
 	end
 
-	function mod:Intermission()
-		self:Message("stages", "green", CL.intermission, L.stages_icon)
-		self:PlaySound("stages", "info")
+	local function intermission()
+		mod:Message("stages", "green", CL.intermission, L.stages_icon)
+		mod:PlaySound("stages", "info")
 	end
 
 	function mod:MobDeath()
@@ -202,7 +202,7 @@ do
 				local nextWave = 7 - (GetTime() - waveStart + 2) % 5
 				if stage % 5 == 0 then
 					self:Bar("stages", nextWave, CL.intermission, L.stages_icon)
-					self:ScheduleTimer("Intermission", nextWave)
+					self:ScheduleCallback(5573, nextWave, intermission)
 				else
 					self:Bar("stages", nextWave, CL.wave:format(stage + 1), L.stages_icon)
 				end

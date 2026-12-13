@@ -585,104 +585,65 @@ end
 
 -- Valow, Timesworn Keeper
 
-do
-	-- timer used to clean up bars in case of a wipe
-	local timer
+function mod:TemporalStrike(args)
+	self:Message(args.spellId, "orange")
+	self:PlaySound(args.spellId, "alarm")
+	self:CDBar(args.spellId, 12.1)
+	self:ScheduleCallback(201222, 30, function() self:ValowDeath() end)
+end
 
-	function mod:TemporalStrike(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:PlaySound(args.spellId, "alarm")
-		self:CDBar(args.spellId, 12.1)
-		timer = self:ScheduleTimer("ValowDeath", 30)
-	end
+function mod:TitanicBulwark(args)
+	self:Message(args.spellId, "yellow")
+	self:PlaySound(args.spellId, "info")
+	self:CDBar(args.spellId, 26.7)
+	self:ScheduleCallback(201222, 30, function() self:ValowDeath() end)
+end
 
-	function mod:TitanicBulwark(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:PlaySound(args.spellId, "info")
-		self:CDBar(args.spellId, 26.7)
-		timer = self:ScheduleTimer("ValowDeath", 30)
-	end
-
-	function mod:ValowDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(412136) -- Temporal Strike
-		self:StopBar(413024) -- Titanic Bulwark
-	end
+function mod:ValowDeath()
+	self:CancelCallback(201222)
+	self:StopBar(412136) -- Temporal Strike
+	self:StopBar(413024) -- Titanic Bulwark
 end
 
 -- Spurlok, Timesworn Sentinel
 
-do
-	-- timer used to clean up bars in case of a wipe
-	local timer
+function mod:ShroudingSandstorm(args)
+	self:Message(args.spellId, "orange")
+	self:PlaySound(args.spellId, "alarm")
+	self:CDBar(args.spellId, 19.4)
+	self:ScheduleCallback(205158, 30, function() self:SpurlokDeath() end)
+end
 
-	function mod:ShroudingSandstorm(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:PlaySound(args.spellId, "alarm")
-		self:CDBar(args.spellId, 19.4)
-		timer = self:ScheduleTimer("SpurlokDeath", 30)
-	end
+function mod:BindingGrasp(args)
+	self:Message(args.spellId, "red", CL.casting:format(args.spellName))
+	self:PlaySound(args.spellId, "info")
+	self:CDBar(args.spellId, 19.4)
+	self:ScheduleCallback(205158, 30, function() self:SpurlokDeath() end)
+end
 
-	function mod:BindingGrasp(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red", CL.casting:format(args.spellName))
-		self:PlaySound(args.spellId, "info")
-		self:CDBar(args.spellId, 19.4)
-		timer = self:ScheduleTimer("SpurlokDeath", 30)
-	end
+function mod:BindingGraspApplied(args)
+	self:TargetMessage(args.spellId, "yellow", args.destName)
+	self:PlaySound(args.spellId, "alarm", nil, args.destName)
+end
 
-	function mod:BindingGraspApplied(args)
-		self:TargetMessage(args.spellId, "yellow", args.destName)
-		self:PlaySound(args.spellId, "alarm", nil, args.destName)
-	end
-
-	function mod:SpurlokDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(412215) -- Shrouding Sandstorm
-		self:StopBar(412922) -- Binding Grasp
-	end
+function mod:SpurlokDeath()
+	self:CancelCallback(205158)
+	self:StopBar(412215) -- Shrouding Sandstorm
+	self:StopBar(412922) -- Binding Grasp
 end
 
 -- Lerai, Timesworn Maiden
 
-do
-	-- timer used to clean up bars in case of a wipe
-	local timer
+function mod:OrbOfContemplation(args)
+	self:Message(args.spellId, "orange")
+	self:PlaySound(args.spellId, "alarm")
+	self:CDBar(args.spellId, 13.4)
+	self:ScheduleCallback(205152, 30, function() self:LeraiDeath() end)
+end
 
-	function mod:OrbOfContemplation(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:PlaySound(args.spellId, "alarm")
-		self:CDBar(args.spellId, 13.4)
-		timer = self:ScheduleTimer("LeraiDeath", 30)
-	end
-
-	function mod:LeraiDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(412129) -- Orb of Contemplation
-	end
+function mod:LeraiDeath()
+	self:CancelCallback(205152)
+	self:StopBar(412129) -- Orb of Contemplation
 end
 
 -- Tyr
@@ -790,69 +751,49 @@ end
 
 -- Horde Destroyer / Alliance Destroyer
 
-do
-	-- timer used to clean up bars in case of a wipe
-	local timer
-
-	function mod:VolatileMortar(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(args.spellId, 19.4)
-		if self:MobId(args.sourceGUID) == 203861 then -- Horde Destroyer
-			timer = self:ScheduleTimer("HordeDestroyerDeath", 30)
-		else -- Alliance Destroyer
-			timer = self:ScheduleTimer("AllianceDestroyerDeath", 30)
-		end
+function mod:VolatileMortar(args)
+	self:CDBar(args.spellId, 19.4)
+	if self:MobId(args.sourceGUID) == 203861 then -- Horde Destroyer
+		self:ScheduleCallback(203861, 30, function() self:HordeDestroyerDeath() end)
+	else -- Alliance Destroyer
+		self:ScheduleCallback(208208, 30, function() self:AllianceDestroyerDeath() end)
 	end
+end
 
-	function mod:VolatileMortarApplied(args)
-		self:TargetMessage(args.spellId, "orange", args.destName)
-		if self:Me(args.destGUID) then
-			self:PlaySound(args.spellId, "warning", nil, args.destName)
-			self:Say(args.spellId, nil, nil, "Volatile Mortar")
-		else
-			self:PlaySound(args.spellId, "alarm", nil, args.destName)
-		end
+function mod:VolatileMortarApplied(args)
+	self:TargetMessage(args.spellId, "orange", args.destName)
+	if self:Me(args.destGUID) then
+		self:PlaySound(args.spellId, "warning", nil, args.destName)
+		self:Say(args.spellId, nil, nil, "Volatile Mortar")
+	else
+		self:PlaySound(args.spellId, "alarm", nil, args.destName)
 	end
+end
 
-	function mod:DeployGoblinSappers(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "cyan")
-		self:PlaySound(args.spellId, "info")
-		self:CDBar(args.spellId, 26.3)
-		timer = self:ScheduleTimer("HordeDestroyerDeath", 30)
-	end
+function mod:DeployGoblinSappers(args)
+	self:Message(args.spellId, "cyan")
+	self:PlaySound(args.spellId, "info")
+	self:CDBar(args.spellId, 26.3)
+	self:ScheduleCallback(203861, 30, function() self:HordeDestroyerDeath() end)
+end
 
-	function mod:DeployDwarvenBombers(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "cyan")
-		self:PlaySound(args.spellId, "info")
-		self:CDBar(args.spellId, 26.3)
-		timer = self:ScheduleTimer("AllianceDestroyerDeath", 30)
-	end
+function mod:DeployDwarvenBombers(args)
+	self:Message(args.spellId, "cyan")
+	self:PlaySound(args.spellId, "info")
+	self:CDBar(args.spellId, 26.3)
+	self:ScheduleCallback(208208, 30, function() self:AllianceDestroyerDeath() end)
+end
 
-	function mod:HordeDestroyerDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(407535) -- Deploy Goblin Sappers
-		self:StopBar(407205) -- Volatile Mortar
-	end
+function mod:HordeDestroyerDeath()
+	self:CancelCallback(203861)
+	self:StopBar(407535) -- Deploy Goblin Sappers
+	self:StopBar(407205) -- Volatile Mortar
+end
 
-	function mod:AllianceDestroyerDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(418684) -- Deploy Dwarven Bombers
-		self:StopBar(407205) -- Volatile Mortar
-	end
+function mod:AllianceDestroyerDeath()
+	self:CancelCallback(208208)
+	self:StopBar(418684) -- Deploy Dwarven Bombers
+	self:StopBar(407205) -- Volatile Mortar
 end
 
 -- Horde Farseer

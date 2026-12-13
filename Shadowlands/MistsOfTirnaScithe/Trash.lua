@@ -504,63 +504,47 @@ end
 
 -- Mistveil Gorgegullet
 
-do
-	local timer
+function mod:MistveilGorgegulletEngaged(guid)
+	self:CDBar(340300, 3.2) -- Tongue Lashing
+	self:Nameplate(340300, 3.2, guid) -- Tongue Lashing
+	self:CDBar(340305, 11.5) -- Crushing Leap
+	self:Nameplate(340305, 11.5, guid) -- Crushing Leap
+	self:CDBar(340304, 22.6) -- Poisonous Secretions
+	self:Nameplate(340304, 22.6, guid) -- Poisonous Secretions
+	self:ScheduleCallback(173720, 30, function() self:MistveilGorgegulletDeath() end)
+end
 
-	function mod:MistveilGorgegulletEngaged(guid)
-		self:CDBar(340300, 3.2) -- Tongue Lashing
-		self:Nameplate(340300, 3.2, guid) -- Tongue Lashing
-		self:CDBar(340305, 11.5) -- Crushing Leap
-		self:Nameplate(340305, 11.5, guid) -- Crushing Leap
-		self:CDBar(340304, 22.6) -- Poisonous Secretions
-		self:Nameplate(340304, 22.6, guid) -- Poisonous Secretions
-		timer = self:ScheduleTimer("MistveilGorgegulletDeath", 30)
-	end
+function mod:PoisonousSecretions(args)
+	self:Message(args.spellId, "red")
+	self:CDBar(args.spellId, 24.3)
+	self:Nameplate(args.spellId, 24.3, args.sourceGUID)
+	self:PlaySound(args.spellId, "alarm")
+	self:ScheduleCallback(173720, 30, function() self:MistveilGorgegulletDeath() end)
+end
 
-	function mod:PoisonousSecretions(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red")
-		self:CDBar(args.spellId, 24.3)
-		self:Nameplate(args.spellId, 24.3, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-		timer = self:ScheduleTimer("MistveilGorgegulletDeath", 30)
-	end
+function mod:CrushingLeap(args)
+	self:Message(args.spellId, "orange")
+	self:CDBar(args.spellId, 12.1)
+	self:Nameplate(args.spellId, 12.1, args.sourceGUID)
+	self:PlaySound(args.spellId, "alarm")
+	self:ScheduleCallback(173720, 30, function() self:MistveilGorgegulletDeath() end)
+end
 
-	function mod:CrushingLeap(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:CDBar(args.spellId, 12.1)
-		self:Nameplate(args.spellId, 12.1, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-		timer = self:ScheduleTimer("MistveilGorgegulletDeath", 30)
-	end
+function mod:TongueLashing(args)
+	self:Message(args.spellId, "purple")
+	self:CDBar(args.spellId, 8.5)
+	self:Nameplate(args.spellId, 8.5, args.sourceGUID)
+	self:PlaySound(args.spellId, "alert")
+	self:ScheduleCallback(173720, 30, function() self:MistveilGorgegulletDeath() end)
+end
 
-	function mod:TongueLashing(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "purple")
-		self:CDBar(args.spellId, 8.5)
-		self:Nameplate(args.spellId, 8.5, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-		timer = self:ScheduleTimer("MistveilGorgegulletDeath", 30)
-	end
-
-	function mod:MistveilGorgegulletDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(340304) -- Poisonous Secretions
-		self:StopBar(340305) -- Crushing Leap
-		self:StopBar(340300) -- Tongue Lashing
-		if args then
-			self:ClearNameplate(args.destGUID)
-		end
+function mod:MistveilGorgegulletDeath(args)
+	self:CancelCallback(173720)
+	self:StopBar(340304) -- Poisonous Secretions
+	self:StopBar(340305) -- Crushing Leap
+	self:StopBar(340300) -- Tongue Lashing
+	if args then
+		self:ClearNameplate(args.destGUID)
 	end
 end
 
@@ -582,124 +566,95 @@ end
 
 -- Mistveil Matriarch
 
-do
-	local timer
+function mod:MistveilMatriarchEngaged(guid)
+	self:CDBar(340208, 4.9) -- Shred Armor
+	self:Nameplate(340208, 4.9, guid) -- Shred Armor
+	self:CDBar(340160, 11.8) -- Radiant Breath
+	self:Nameplate(340160, 11.8, guid) -- Radiant Breath
+	self:CDBar(340189, 21.4) -- Pool of Radiance
+	self:Nameplate(340189, 21.4, guid) -- Pool of Radiance
+	self:ScheduleCallback(173655, 30, function() self:MistveilMatriarchDeath() end)
+end
 
-	function mod:MistveilMatriarchEngaged(guid)
-		self:CDBar(340208, 4.9) -- Shred Armor
-		self:Nameplate(340208, 4.9, guid) -- Shred Armor
-		self:CDBar(340160, 11.8) -- Radiant Breath
-		self:Nameplate(340160, 11.8, guid) -- Radiant Breath
-		self:CDBar(340189, 21.4) -- Pool of Radiance
-		self:Nameplate(340189, 21.4, guid) -- Pool of Radiance
-		timer = self:ScheduleTimer("MistveilMatriarchDeath", 30)
-	end
+function mod:PoolOfRadiance(args)
+	self:Message(args.spellId, "cyan")
+	self:CDBar(args.spellId, 27.9)
+	self:Nameplate(args.spellId, 27.9, args.sourceGUID)
+	self:PlaySound(args.spellId, "info")
+	self:ScheduleCallback(173655, 30, function() self:MistveilMatriarchDeath() end)
+end
 
-	function mod:PoolOfRadiance(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "cyan")
-		self:CDBar(args.spellId, 27.9)
-		self:Nameplate(args.spellId, 27.9, args.sourceGUID)
-		self:PlaySound(args.spellId, "info")
-		timer = self:ScheduleTimer("MistveilMatriarchDeath", 30)
-	end
+function mod:RadiantBreath(args)
+	self:Message(args.spellId, "orange")
+	self:CDBar(args.spellId, 12.1)
+	self:Nameplate(args.spellId, 12.1, args.sourceGUID)
+	self:PlaySound(args.spellId, "alarm")
+	self:ScheduleCallback(173655, 30, function() self:MistveilMatriarchDeath() end)
+end
 
-	function mod:RadiantBreath(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:CDBar(args.spellId, 12.1)
-		self:Nameplate(args.spellId, 12.1, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-		timer = self:ScheduleTimer("MistveilMatriarchDeath", 30)
-	end
+function mod:ShredArmor(args)
+	self:Message(args.spellId, "purple")
+	self:CDBar(args.spellId, 13.4)
+	self:Nameplate(args.spellId, 13.4, args.sourceGUID)
+	self:PlaySound(args.spellId, "alert")
+	self:ScheduleCallback(173655, 30, function() self:MistveilMatriarchDeath() end)
+end
 
-	function mod:ShredArmor(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "purple")
-		self:CDBar(args.spellId, 13.4)
-		self:Nameplate(args.spellId, 13.4, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-		timer = self:ScheduleTimer("MistveilMatriarchDeath", 30)
-	end
-
-	function mod:MistveilMatriarchDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(340189) -- Pool of Radiance
-		self:StopBar(340160) -- Radiant Breath
-		self:StopBar(340208) -- Shred Armor
-		if args then
-			self:ClearNameplate(args.destGUID)
-		end
+function mod:MistveilMatriarchDeath(args)
+	self:CancelCallback(173655)
+	self:StopBar(340189) -- Pool of Radiance
+	self:StopBar(340160) -- Radiant Breath
+	self:StopBar(340208) -- Shred Armor
+	if args then
+		self:ClearNameplate(args.destGUID)
 	end
 end
 
 -- Mistveil Nightblossom
 
+function mod:MistveilNightblossomEngaged(guid)
+	self:CDBar(340289, 7.1) -- Triple Bite
+	self:Nameplate(340289, 7.1, guid) -- Triple Bite
+	self:CDBar(340279, 16.9) -- Poisonous Discharge
+	self:Nameplate(340279, 16.9, guid) -- Poisonous Discharge
+	self:ScheduleCallback(173714, 30, function() self:MistveilNightblossomDeath() end)
+end
+
+function mod:TripleBite(args)
+	self:Message(args.spellId, "purple")
+	self:CDBar(args.spellId, 12.1)
+	self:Nameplate(args.spellId, 12.1, args.sourceGUID)
+	self:PlaySound(args.spellId, "alert")
+	self:ScheduleCallback(173714, 30, function() self:MistveilNightblossomDeath() end)
+end
+
 do
-	local timer
+	local playerList = {}
 
-	function mod:MistveilNightblossomEngaged(guid)
-		self:CDBar(340289, 7.1) -- Triple Bite
-		self:Nameplate(340289, 7.1, guid) -- Triple Bite
-		self:CDBar(340279, 16.9) -- Poisonous Discharge
-		self:Nameplate(340279, 16.9, guid) -- Poisonous Discharge
-		timer = self:ScheduleTimer("MistveilNightblossomDeath", 30)
+	function mod:PoisonousDischarge(args)
+		playerList = {}
+		self:Message(args.spellId, "orange")
+		self:CDBar(args.spellId, 19.4)
+		self:Nameplate(args.spellId, 19.4, args.sourceGUID)
+		self:PlaySound(args.spellId, "alarm")
+		self:ScheduleCallback(173714, 30, function() self:MistveilNightblossomDeath() end)
 	end
 
-	function mod:TripleBite(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "purple")
-		self:CDBar(args.spellId, 12.1)
-		self:Nameplate(args.spellId, 12.1, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-		timer = self:ScheduleTimer("MistveilNightblossomDeath", 30)
-	end
-
-	do
-		local playerList = {}
-
-		function mod:PoisonousDischarge(args)
-			playerList = {}
-			if timer then
-				self:CancelTimer(timer)
-			end
-			self:Message(args.spellId, "orange")
-			self:CDBar(args.spellId, 19.4)
-			self:Nameplate(args.spellId, 19.4, args.sourceGUID)
-			self:PlaySound(args.spellId, "alarm")
-			timer = self:ScheduleTimer("MistveilNightblossomDeath", 30)
-		end
-
-		function mod:PoisonousDischargeApplied(args)
-			if self:Dispeller("poison", nil, 340279) then
-				playerList[#playerList + 1] = args.destName
-				self:TargetsMessage(340279, "yellow", playerList, 5)
-				self:PlaySound(340279, "info", nil, playerList)
-			end
+	function mod:PoisonousDischargeApplied(args)
+		if self:Dispeller("poison", nil, 340279) then
+			playerList[#playerList + 1] = args.destName
+			self:TargetsMessage(340279, "yellow", playerList, 5)
+			self:PlaySound(340279, "info", nil, playerList)
 		end
 	end
+end
 
-	function mod:MistveilNightblossomDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(340289) -- Triple Bite
-		self:StopBar(340279) -- Poisonous Discharge
-		if args then
-			self:ClearNameplate(args.destGUID)
-		end
+function mod:MistveilNightblossomDeath(args)
+	self:CancelCallback(173714)
+	self:StopBar(340289) -- Triple Bite
+	self:StopBar(340279) -- Poisonous Discharge
+	if args then
+		self:ClearNameplate(args.destGUID)
 	end
 end
 

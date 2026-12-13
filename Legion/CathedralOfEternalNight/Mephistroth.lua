@@ -113,7 +113,9 @@ do
 			guid = self:UnitGUID(n)
 			list[#list+1] = n
 			if #list == 1 then
-				self:ScheduleTimer("TargetMessageOld", 1, 233196, list, "red", "warning", 233963) -- Travel time
+				self:ScheduleCallback(233196, 1, function()
+					self:TargetMessageOld(233196, list, "red", "warning", 233963)
+				end) -- Travel time
 			end
 			if self:Me(guid) then
 				self:Say(233196, nil, nil, "Demonic Upheaval")

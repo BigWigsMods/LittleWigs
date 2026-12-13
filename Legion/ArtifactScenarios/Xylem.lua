@@ -99,7 +99,7 @@ function mod:INSTANCE_ENCOUNTER_ENGAGE_UNIT(event)
 	else
 		if UnitIsDead("player") then
 			-- u dun goof'd
-			self:ScheduleTimer("Wipe", 4)
+			self:ScheduleCallback(1, 4, function() self:Wipe() end)
 			return
 		end
 		if phase == 1 and not UnitExists("boss1") then

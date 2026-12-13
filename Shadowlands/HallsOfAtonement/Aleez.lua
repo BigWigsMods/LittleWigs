@@ -125,26 +125,21 @@ end
 -- Empty Anima Vessel
 
 do
-	local timer
-
-	function mod:VesselOfAtonementSkipped()
+	local function vesselOfAtonementSkipped()
 		-- if this timer hasn't been canceled it means the spawn was skipped and we should move onto the
 		-- next possible timer.
-		self:CDBar(323848, 18.5, L.empty_anima_vessel) -- 20.7s - 1.2s maximum delay - the 1s we waited
+		mod:CDBar(323848, 18.5, L.empty_anima_vessel) -- 20.7s - 1.2s maximum delay - the 1s we waited
 		-- this timer will drift further away from reality after 2+ skipped spawns as we compound the uncertainty,
 		-- but that should be a fairly unlikely scenario in actual play.
-		timer = self:ScheduleTimer("VesselOfAtonementSkipped", 21.9) -- 1s after latest possible spawn
+		mod:ScheduleCallback(323848, 21.9, vesselOfAtonementSkipped) -- 1s after latest possible spawn
 	end
 
 	function mod:VesselOfAtonement(args)
 		if self:IsEngaged() then -- cast 4x on respawn
 			-- this will only be cast if there are 0 Empty Anima Vessels spawned, not including the initial 4
-			if timer then
-				self:CancelTimer(timer)
-			end
 			self:Message(323848, "cyan", CL.spawned:format(L.empty_anima_vessel))
 			self:CDBar(323848, 20.7, L.empty_anima_vessel) -- either 20.7 or 21.9
-			timer = self:ScheduleTimer("VesselOfAtonementSkipped", 22.9) -- 1s after latest possible spawn
+			self:ScheduleCallback(323848, 22.9, vesselOfAtonementSkipped) -- 1s after latest possible spawn
 			self:PlaySound(323848, "info")
 		end
 	end

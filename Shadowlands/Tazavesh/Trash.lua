@@ -634,7 +634,7 @@ function mod:MERCHANT_SHOW()
 					self:PlaySound("vendor_autopurchase", "info")
 				else
 					-- item info wasn't loaded, try again
-					self:SimpleTimer(function() mod:MERCHANT_SHOW() end, 0.1)
+					self:ScheduleCallback(177999, 0.1, function() self:MERCHANT_SHOW() end)
 				end
 			end
 		end
@@ -705,47 +705,31 @@ end
 
 -- Gatewarden Zo'mazz
 
-do
-	local timer
+function mod:GatewardenZomazzEngaged(guid)
+	self:CDBar(352796, 8.3) -- Proxy Strike
+	self:Nameplate(352796, 8.3, guid) -- Proxy Strike
+	self:CDBar(356548, 13.2) -- Radiant Pulse
+	self:Nameplate(356548, 13.2, guid) -- Radiant Pulse
+	self:ScheduleCallback(178392, 20, function() self:GatewardenZomazzDeath(nil, guid) end)
+end
 
-	function mod:GatewardenZomazzEngaged(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(352796, 8.3) -- Proxy Strike
-		self:Nameplate(352796, 8.3, guid) -- Proxy Strike
-		self:CDBar(356548, 13.2) -- Radiant Pulse
-		self:Nameplate(356548, 13.2, guid) -- Radiant Pulse
-		timer = self:ScheduleTimer("GatewardenZomazzDeath", 20, nil, guid)
-	end
+function mod:GatewardenZomazzProxyStrike(guid)
+	self:CDBar(352796, 25.5)
+	self:Nameplate(352796, 25.5, guid)
+	self:ScheduleCallback(178392, 30, function() self:GatewardenZomazzDeath(nil, guid) end)
+end
 
-	function mod:GatewardenZomazzProxyStrike(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(352796, 25.5)
-		self:Nameplate(352796, 25.5, guid)
-		timer = self:ScheduleTimer("GatewardenZomazzDeath", 30, nil, guid)
-	end
+function mod:GatewardenZomazzRadiantPulse(guid)
+	self:CDBar(356548, 24.2)
+	self:Nameplate(356548, 24.2, guid)
+	self:ScheduleCallback(178392, 30, function() self:GatewardenZomazzDeath(nil, guid) end)
+end
 
-	function mod:GatewardenZomazzRadiantPulse(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(356548, 24.2)
-		self:Nameplate(356548, 24.2, guid)
-		timer = self:ScheduleTimer("GatewardenZomazzDeath", 30, nil, guid)
-	end
-
-	function mod:GatewardenZomazzDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(352796) -- Proxy Strike
-		self:StopBar(356548) -- Radiant Pulse
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:GatewardenZomazzDeath(args, guidFromTimer)
+	self:CancelCallback(178392)
+	self:StopBar(352796) -- Proxy Strike
+	self:StopBar(356548) -- Radiant Pulse
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 -- Customs Security
@@ -929,120 +913,88 @@ end
 
 -- Portalmancer Zo'honn
 
-do
-	local timer
+function mod:PortalmancerZohonnEngaged(guid)
+	-- Radiant Pulse is cast immediately
+	self:CDBar(356537, 10.6) -- Empowered Glyph Of Restraint
+	self:Nameplate(356537, 10.6, guid) -- Empowered Glyph Of Restraint
+	self:ScheduleCallback(179334, 20, function() self:PortalmancerZohonnDeath(nil, guid) end)
+end
 
-	function mod:PortalmancerZohonnEngaged(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		-- Radiant Pulse is cast immediately
-		self:CDBar(356537, 10.6) -- Empowered Glyph Of Restraint
-		self:Nameplate(356537, 10.6, guid) -- Empowered Glyph Of Restraint
-		timer = self:ScheduleTimer("PortalmancerZohonnDeath", 20, nil, guid)
-	end
+function mod:EmpoweredGlyphOfRestraint(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "red", CL.casting:format(args.spellName))
+	-- cd on cast start
+	self:CDBar(args.spellId, 23.0)
+	self:Nameplate(args.spellId, 23.0, sourceGUID)
+	self:ScheduleCallback(179334, 30, function() self:PortalmancerZohonnDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "warning")
+end
 
-	function mod:EmpoweredGlyphOfRestraint(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red", CL.casting:format(args.spellName))
-		-- cd on cast start
-		self:CDBar(args.spellId, 23.0)
-		self:Nameplate(args.spellId, 23.0, args.sourceGUID)
-		timer = self:ScheduleTimer("PortalmancerZohonnDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "warning")
+function mod:PortalmancerZohonnRadiantPulse(guid)
+	if not self:IsMobEngaged(guid) then
+		-- this cast can beat the engage callback, so trigger it manually
+		self:PortalmancerZohonnEngaged(guid)
+	else
+		self:ScheduleCallback(179334, 30, function() self:PortalmancerZohonnDeath(nil, guid) end)
 	end
+	self:CDBar(356548, 26.3)
+	self:Nameplate(356548, 26.3, guid)
+end
 
-	function mod:PortalmancerZohonnRadiantPulse(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		if not self:IsMobEngaged(guid) then
-			-- this cast can beat the engage callback, so trigger it manually
-			self:PortalmancerZohonnEngaged(guid)
-		else
-			timer = self:ScheduleTimer("PortalmancerZohonnDeath", 30, nil, guid)
-		end
-		self:CDBar(356548, 26.3)
-		self:Nameplate(356548, 26.3, guid)
-	end
-
-	function mod:PortalmancerZohonnDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(356548) -- Radiant Pulse
-		self:StopBar(356537) -- Empowered Glyph Of Restraint
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:PortalmancerZohonnDeath(args, guidFromTimer)
+	self:CancelCallback(179334)
+	self:StopBar(356548) -- Radiant Pulse
+	self:StopBar(356537) -- Empowered Glyph Of Restraint
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 -- Tracker Zo'korss
 
-do
-	local timer
+function mod:TrackerZokorssEngaged(guid)
+	self:CDBar(356001, 9.0) -- Beam Splicer
+	self:Nameplate(356001, 9.0, guid) -- Beam Splicer
+	self:CDBar(356942, 10.8) -- Lockdown
+	self:Nameplate(356942, 10.8, guid) -- Lockdown
+	self:ScheduleCallback(179837, 20, function() self:TrackerZokorssDeath(nil, guid) end)
+end
 
-	function mod:TrackerZokorssEngaged(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(356001, 9.0) -- Beam Splicer
-		self:Nameplate(356001, 9.0, guid) -- Beam Splicer
-		self:CDBar(356942, 10.8) -- Lockdown
-		self:Nameplate(356942, 10.8, guid) -- Lockdown
-		timer = self:ScheduleTimer("TrackerZokorssDeath", 20, nil, guid)
-	end
+function mod:ChainOfCustody(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "cyan")
+	-- cast once on pull and that's it
+	self:ScheduleCallback(179837, 30, function() self:TrackerZokorssDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "info")
+end
 
-	function mod:ChainOfCustody(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "cyan")
-		-- cast once on pull and that's it
-		timer = self:ScheduleTimer("TrackerZokorssDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "info")
-	end
+function mod:TrackerZokorssBeamSplicer(guid)
+	self:CDBar(356001, 23.0)
+	self:Nameplate(356001, 23.0, guid)
+	self:ScheduleCallback(179837, 30, function() self:TrackerZokorssDeath(nil, guid) end)
+end
 
-	function mod:TrackerZokorssBeamSplicer(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(356001, 23.0)
-		self:Nameplate(356001, 23.0, guid)
-		timer = self:ScheduleTimer("TrackerZokorssDeath", 30, nil, guid)
+function mod:Lockdown(args)
+	local sourceGUID = args.sourceGUID
+	self:CDBar(args.spellId, 16.9)
+	self:Nameplate(args.spellId, 16.9, sourceGUID)
+	self:ScheduleCallback(179837, 30, function() self:TrackerZokorssDeath(nil, sourceGUID) end)
+	if self:Tank() then
+		self:Message(args.spellId, "purple")
+		self:PlaySound(args.spellId, "alert")
 	end
+end
 
-	function mod:Lockdown(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(args.spellId, 16.9)
-		self:Nameplate(args.spellId, 16.9, args.sourceGUID)
-		timer = self:ScheduleTimer("TrackerZokorssDeath", 30, nil, args.sourceGUID)
-		if self:Tank() then
-			self:Message(args.spellId, "purple")
-			self:PlaySound(args.spellId, "alert")
-		end
+function mod:LockdownApplied(args)
+	if self:Dispeller("magic", nil, 356942) or self:Dispeller("movement", nil, 356942) then
+		self:TargetMessage(356942, "yellow", args.destName)
+		self:PlaySound(356942, "alert", nil, args.destName)
 	end
+end
 
-	function mod:LockdownApplied(args)
-		if self:Dispeller("magic", nil, 356942) or self:Dispeller("movement", nil, 356942) then
-			self:TargetMessage(356942, "yellow", args.destName)
-			self:PlaySound(356942, "alert", nil, args.destName)
-		end
-	end
-
-	function mod:TrackerZokorssDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(356942) -- Lockdown
-		self:StopBar(356001) -- Beam Splicer
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:TrackerZokorssDeath(args, guidFromTimer)
+	self:CancelCallback(179837)
+	self:StopBar(356942) -- Lockdown
+	self:StopBar(356001) -- Beam Splicer
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 -- Ancient Core Hound
@@ -1091,62 +1043,48 @@ end
 
 -- Enraged Direhorn
 
+function mod:EnragedDirehornEngaged(guid)
+	self:CDBar(357512, 7.9) -- Frenzied Charge
+	self:Nameplate(357512, 7.9, guid) -- Frenzied Charge
+	self:CDBar(357508, 13.5) -- Wild Thrash
+	self:Nameplate(357508, 13.5, guid) -- Wild Thrash
+	self:ScheduleCallback(180495, 20, function() self:EnragedDirehornDeath(nil, guid) end)
+end
+
 do
-	local timer
-
-	function mod:EnragedDirehornEngaged(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(357512, 7.9) -- Frenzied Charge
-		self:Nameplate(357512, 7.9, guid) -- Frenzied Charge
-		self:CDBar(357508, 13.5) -- Wild Thrash
-		self:Nameplate(357508, 13.5, guid) -- Wild Thrash
-		timer = self:ScheduleTimer("EnragedDirehornDeath", 20, nil, guid)
-	end
-
-	do
-		local function printTarget(self, name, guid)
-			self:TargetMessage(357512, "red", name)
-			if self:Me(guid) then
-				self:Say(357512, nil, nil, "Frenzied Charge")
-				self:PlaySound(357512, "warning", nil, name)
-			else
-				self:PlaySound(357512, "alert", nil, name)
-			end
-		end
-
-		function mod:FrenziedCharge(args)
-			if timer then
-				self:CancelTimer(timer)
-			end
-			self:CDBar(args.spellId, 18.1)
-			self:Nameplate(args.spellId, 18.1, args.sourceGUID)
-			self:GetUnitTarget(printTarget, 0.2, args.sourceGUID)
-			timer = self:ScheduleTimer("EnragedDirehornDeath", 30, nil, args.sourceGUID)
+	local function printTarget(self, name, guid)
+		self:TargetMessage(357512, "red", name)
+		if self:Me(guid) then
+			self:Say(357512, nil, nil, "Frenzied Charge")
+			self:PlaySound(357512, "warning", nil, name)
+		else
+			self:PlaySound(357512, "alert", nil, name)
 		end
 	end
 
-	function mod:WildThrash(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 26.5)
-		self:Nameplate(args.spellId, 26.5, args.sourceGUID)
-		timer = self:ScheduleTimer("EnragedDirehornDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "info")
+	function mod:FrenziedCharge(args)
+		local sourceGUID = args.sourceGUID
+		self:CDBar(args.spellId, 18.1)
+		self:Nameplate(args.spellId, 18.1, sourceGUID)
+		self:GetUnitTarget(printTarget, 0.2, sourceGUID)
+		self:ScheduleCallback(180495, 30, function() self:EnragedDirehornDeath(nil, sourceGUID) end)
 	end
+end
 
-	function mod:EnragedDirehornDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(357512) -- Frenzied Charge
-		self:StopBar(357508) -- Wild Thrash
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:WildThrash(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 26.5)
+	self:Nameplate(args.spellId, 26.5, sourceGUID)
+	self:ScheduleCallback(180495, 30, function() self:EnragedDirehornDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "info")
+end
+
+function mod:EnragedDirehornDeath(args, guidFromTimer)
+	self:CancelCallback(180495)
+	self:StopBar(357512) -- Frenzied Charge
+	self:StopBar(357508) -- Wild Thrash
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 -- Frenzied Nightclaw
@@ -1443,92 +1381,75 @@ end
 
 -- Commander Zo'far
 
+function mod:CommanderZofarEngaged(guid)
+	self:CDBar(355473, 3.4) -- Shock Mines
+	self:Nameplate(355473, 3.4, guid) -- Shock Mines
+	if not self:Solo() then
+		self:CDBar(355479, 5.8) -- Lethal Force
+		self:Nameplate(355479, 5.8, guid) -- Lethal Force
+	end
+	self:CDBar(355477, 8.0) -- Power Kick
+	self:Nameplate(355477, 8.0, guid) -- Power Kick
+	self:ScheduleCallback(179821, 20, function() self:CommanderZofarDeath(nil, guid) end)
+end
+
+function mod:CommanderZofarPowerKick(guid)
+	self:CDBar(355477, 9.6)
+	self:Nameplate(355477, 9.6, guid)
+	self:ScheduleCallback(179821, 30, function() self:CommanderZofarDeath(nil, guid) end)
+end
+
 do
-	local timer
+	local playerList = {}
+	local onMe = false
 
-	function mod:CommanderZofarEngaged(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(355473, 3.4) -- Shock Mines
-		self:Nameplate(355473, 3.4, guid) -- Shock Mines
-		if not self:Solo() then
-			self:CDBar(355479, 5.8) -- Lethal Force
-			self:Nameplate(355479, 5.8, guid) -- Lethal Force
-		end
-		self:CDBar(355477, 8.0) -- Power Kick
-		self:Nameplate(355477, 8.0, guid) -- Power Kick
-		timer = self:ScheduleTimer("CommanderZofarDeath", 20, nil, guid)
+	function mod:LethalForce(args)
+		local sourceGUID = args.sourceGUID
+		playerList = {}
+		onMe = false
+		self:CDBar(args.spellId, 13.3)
+		self:Nameplate(args.spellId, 13.3, sourceGUID)
+		self:ScheduleCallback(179821, 30, function() self:CommanderZofarDeath(nil, sourceGUID) end)
 	end
 
-	function mod:CommanderZofarPowerKick(guid)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(355477, 9.6)
-		self:Nameplate(355477, 9.6, guid)
-		timer = self:ScheduleTimer("CommanderZofarDeath", 30, nil, guid)
-	end
-
-	do
-		local playerList = {}
-		local onMe = false
-
-		function mod:LethalForce(args)
-			if timer then
-				self:CancelTimer(timer)
-			end
-			playerList = {}
-			onMe = false
-			self:CDBar(args.spellId, 13.3)
-			self:Nameplate(args.spellId, 13.3, args.sourceGUID)
-			timer = self:ScheduleTimer("CommanderZofarDeath", 30, nil, args.sourceGUID)
-		end
-
-		-- This debuff applies to two players at once, who will be pulled towards each other.
-		-- If they touch they take a lot of damage.
-		function mod:LethalForceApplied(args)
-			playerList[#playerList + 1] = args.destName
-			if self:Me(args.destGUID) then
-				if #playerList > 1 then
-					self:PersonalMessage(355479, false, CL.link_with:format(self:ColorName(playerList[1])))
-					self:PlaySound(355479, "warning")
-				else
-					onMe = true
-				end
+	-- This debuff applies to two players at once, who will be pulled towards each other.
+	-- If they touch they take a lot of damage.
+	function mod:LethalForceApplied(args)
+		playerList[#playerList + 1] = args.destName
+		if self:Me(args.destGUID) then
+			if #playerList > 1 then
+				self:PersonalMessage(355479, false, CL.link_with:format(self:ColorName(playerList[1])))
+				self:PlaySound(355479, "warning")
 			else
-				if onMe then
-					self:PersonalMessage(355479, false, CL.link_with:format(self:ColorName(args.destName)))
-					self:PlaySound(355479, "warning")
-				elseif #playerList > 1 then
-					self:Message(355479, "red", CL.link_both:format(self:ColorName(playerList[1]), self:ColorName(playerList[2])))
-					self:PlaySound(355479, "alert")
-				end
+				onMe = true
+			end
+		else
+			if onMe then
+				self:PersonalMessage(355479, false, CL.link_with:format(self:ColorName(args.destName)))
+				self:PlaySound(355479, "warning")
+			elseif #playerList > 1 then
+				self:Message(355479, "red", CL.link_both:format(self:ColorName(playerList[1]), self:ColorName(playerList[2])))
+				self:PlaySound(355479, "alert")
 			end
 		end
 	end
+end
 
-	function mod:ShockMines(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:CDBar(args.spellId, 26.5)
-		self:Nameplate(args.spellId, 26.5, args.sourceGUID)
-		timer = self:ScheduleTimer("CommanderZofarDeath", 30, nil, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:ShockMines(args)
+	local sourceGUID = args.sourceGUID
+	self:Message(args.spellId, "orange")
+	self:CDBar(args.spellId, 26.5)
+	self:Nameplate(args.spellId, 26.5, sourceGUID)
+	self:ScheduleCallback(179821, 30, function() self:CommanderZofarDeath(nil, sourceGUID) end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:CommanderZofarDeath(args, guidFromTimer)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(355473) -- Shock Mines
-		self:StopBar(355477) -- Power Kick
-		self:StopBar(355479) -- Lethal Force
-		self:ClearNameplate(guidFromTimer or args.destGUID)
-	end
+function mod:CommanderZofarDeath(args, guidFromTimer)
+	self:CancelCallback(179821)
+	self:StopBar(355473) -- Shock Mines
+	self:StopBar(355477) -- Power Kick
+	self:StopBar(355479) -- Lethal Force
+	self:ClearNameplate(guidFromTimer or args.destGUID)
 end
 
 ------ So'leah's Gambit ------

@@ -407,7 +407,6 @@ end
 -- Xeph'itik
 
 do
-	local timer
 	local xephitikGuid
 
 	function mod:XephitikEngaged(guid)
@@ -416,31 +415,25 @@ do
 		self:Nameplate(450784, 7.0, guid) -- Perfume Toss
 		self:CDBar(451423, 12.6) -- Gossamer Barrage
 		self:Nameplate(451423, 12.6, guid) -- Gossamer Barrage
-		timer = self:ScheduleTimer("XephitikDefeated", 30)
+		self:ScheduleCallback(219984, 30, function() self:XephitikDefeated() end)
 	end
 
 	function mod:PerfumeToss(args)
 		xephitikGuid = args.sourceGUID
-		if timer then
-			self:CancelTimer(timer)
-		end
 		self:Message(args.spellId, "orange")
 		self:CDBar(args.spellId, 15.8)
 		self:Nameplate(args.spellId, 15.8, xephitikGuid)
 		self:PlaySound(args.spellId, "alarm")
-		timer = self:ScheduleTimer("XephitikDefeated", 30)
+		self:ScheduleCallback(219984, 30, function() self:XephitikDefeated() end)
 	end
 
 	function mod:GossamerBarrage(args)
 		xephitikGuid = args.sourceGUID
-		if timer then
-			self:CancelTimer(timer)
-		end
 		self:Message(args.spellId, "red")
 		self:CDBar(args.spellId, 23.1)
 		self:Nameplate(args.spellId, 23.1, xephitikGuid)
 		self:PlaySound(args.spellId, "long")
-		timer = self:ScheduleTimer("XephitikDefeated", 30)
+		self:ScheduleCallback(219984, 30, function() self:XephitikDefeated() end)
 	end
 
 	function mod:PheromoneVeil()
@@ -456,10 +449,7 @@ do
 	end
 
 	function mod:XephitikDefeated()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
+		self:CancelCallback(219984)
 		self:StopBar(450784) -- Perfume Toss
 		self:StopBar(451423) -- Gossamer Barrage
 		if xephitikGuid then
@@ -654,84 +644,61 @@ end
 
 -- Elder Shadeweaver
 
-do
-	local timer
+function mod:ElderShadeweaverEngaged(guid)
+	self:CDBar(446717, 4.1) -- Umbral Weave
+	self:Nameplate(446717, 4.1, guid) -- Umbral Weave
+	self:ScheduleCallback(221102, 30, function() self:ElderShadeweaverDeath() end)
+end
 
-	function mod:ElderShadeweaverEngaged(guid)
-		self:CDBar(446717, 4.1) -- Umbral Weave
-		self:Nameplate(446717, 4.1, guid) -- Umbral Weave
-		timer = self:ScheduleTimer("ElderShadeweaverDeath", 30)
-	end
+function mod:UmbralWeave(args)
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 23.1)
+	self:Nameplate(args.spellId, 23.1, args.sourceGUID)
+	self:PlaySound(args.spellId, "alert")
+	self:ScheduleCallback(221102, 30, function() self:ElderShadeweaverDeath() end)
+end
 
-	function mod:UmbralWeave(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 23.1)
-		self:Nameplate(args.spellId, 23.1, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-		timer = self:ScheduleTimer("ElderShadeweaverDeath", 30)
-	end
-
-	function mod:ElderShadeweaverDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(446717) -- Umbral Weave
-		if args then
-			self:ClearNameplate(args.destGUID)
-		end
+function mod:ElderShadeweaverDeath(args)
+	self:CancelCallback(221102)
+	self:StopBar(446717) -- Umbral Weave
+	if args then
+		self:ClearNameplate(args.destGUID)
 	end
 end
 
 -- Hulking Warshell
 
-do
-	local timer
+function mod:HulkingWarshellEngaged(guid)
+	-- Ravenous Swarm is cast immediately
+	self:CDBar(447271, 9.9) -- Tremor Slam
+	self:Nameplate(447271, 9.9, guid) -- Tremor Slam
+	self:ScheduleCallback(221103, 30, function() self:HulkingWarshellDeath() end)
+end
 
-	function mod:HulkingWarshellEngaged(guid)
-		-- Ravenous Swarm is cast immediately
-		self:CDBar(447271, 9.9) -- Tremor Slam
-		self:Nameplate(447271, 9.9, guid) -- Tremor Slam
-		timer = self:ScheduleTimer("HulkingWarshellDeath", 30)
+function mod:RavenousSwarmHulkingWarshell(args)
+	if not self:IsMobEngaged(args.sourceGUID) then
+		-- this cast can beat the engage callback, so trigger it manually
+		self:HulkingWarshellEngaged(args.sourceGUID)
+	else
+		self:ScheduleCallback(221103, 30, function() self:HulkingWarshellDeath() end)
 	end
+	self:CDBar(443507, 18.2)
+	self:Nameplate(443507, 18.2, args.sourceGUID)
+end
 
-	function mod:RavenousSwarmHulkingWarshell(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		if not self:IsMobEngaged(args.sourceGUID) then
-			-- this cast can beat the engage callback, so trigger it manually
-			self:HulkingWarshellEngaged(args.sourceGUID)
-		else
-			timer = self:ScheduleTimer("HulkingWarshellDeath", 30)
-		end
-		self:CDBar(443507, 18.2)
-		self:Nameplate(443507, 18.2, args.sourceGUID)
-	end
+function mod:TremorSlam(args)
+	self:Message(args.spellId, "orange")
+	self:CDBar(args.spellId, 23.0)
+	self:Nameplate(args.spellId, 23.0, args.sourceGUID)
+	self:PlaySound(args.spellId, "alarm")
+	self:ScheduleCallback(221103, 30, function() self:HulkingWarshellDeath() end)
+end
 
-	function mod:TremorSlam(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:CDBar(args.spellId, 23.0)
-		self:Nameplate(args.spellId, 23.0, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-		timer = self:ScheduleTimer("HulkingWarshellDeath", 30)
-	end
-
-	function mod:HulkingWarshellDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(443507) -- Ravenous Swarm
-		self:StopBar(447271) -- Tremor Slam
-		if args then
-			self:ClearNameplate(args.destGUID)
-		end
+function mod:HulkingWarshellDeath(args)
+	self:CancelCallback(221103)
+	self:StopBar(443507) -- Ravenous Swarm
+	self:StopBar(447271) -- Tremor Slam
+	if args then
+		self:ClearNameplate(args.destGUID)
 	end
 end

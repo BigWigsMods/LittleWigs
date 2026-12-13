@@ -178,23 +178,19 @@ function mod:BlazingChargeApplied(args)
 end
 
 do
-	local timer
-
-	local function alertLavaEmpowerment(spellName)
-		timer = nil
-		mod:Message(391457, "purple", CL.onboss:format(spellName))
+	local function alertLavaEmpowerment()
+		mod:Message(391457, "purple", CL.onboss:format(mod:SpellName(391457)))
 		mod:PlaySound(391457, "alert")
 	end
 
 	function mod:LavaEmpowermentApplied(args)
 		-- allow 1.5 seconds of Magmatusk standing in lava before alerting
-		timer = self:ScheduleTimer(alertLavaEmpowerment, 1.5, args.spellName)
+		self:ScheduleCallback(391457, 1.5, alertLavaEmpowerment)
 	end
 
 	function mod:LavaEmpowermentRemoved(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
+		if self:HasCallback(391457) then
+			self:CancelCallback(391457)
 		else
 			-- alert when removed only if we've previously shown an application alert
 			self:Message(args.spellId, "green", CL.removed:format(args.spellName))

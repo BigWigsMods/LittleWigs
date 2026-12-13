@@ -218,114 +218,75 @@ end
 
 -- Stolen Loader
 
-do
-	local timer
+function mod:LavaBlast(args)
+	self:Message(args.spellId, "red", CL.frontal_cone)
+	self:CDBar(args.spellId, 17.0, CL.frontal_cone)
+	self:ScheduleCallback(223541, 30, function() self:StolenLoaderDeath() end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:LavaBlast(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red", CL.frontal_cone)
-		self:CDBar(args.spellId, 17.0, CL.frontal_cone)
-		timer = self:ScheduleTimer("StolenLoaderDeath", 30)
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:MagmaHammer(args)
+	self:Message(args.spellId, "purple")
+	self:CDBar(args.spellId, 9.3)
+	self:ScheduleCallback(223541, 30, function() self:StolenLoaderDeath() end)
+	self:PlaySound(args.spellId, "alert")
+end
 
-	function mod:MagmaHammer(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "purple")
-		self:CDBar(args.spellId, 9.3)
-		timer = self:ScheduleTimer("StolenLoaderDeath", 30)
-		self:PlaySound(args.spellId, "alert")
-	end
-
-	function mod:StolenLoaderDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(CL.frontal_cone) -- Lava Blast
-		self:StopBar(445718) -- Magma Hammer
-	end
+function mod:StolenLoaderDeath()
+	self:CancelCallback(223541)
+	self:StopBar(CL.frontal_cone) -- Lava Blast
+	self:StopBar(445718) -- Magma Hammer
 end
 
 -- Invasive Sporecap
 
-do
-	local timer
+function mod:FungalBreath(args)
+	self:Message(args.spellId, "orange", CL.frontal_cone)
+	self:CDBar(args.spellId, 19.4, CL.frontal_cone)
+	self:ScheduleCallback(207482, 30, function() self:InvasiveSporecapDeath() end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:FungalBreath(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange", CL.frontal_cone)
-		self:CDBar(args.spellId, 19.4, CL.frontal_cone)
-		timer = self:ScheduleTimer("InvasiveSporecapDeath", 30)
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:FungalBloom(args)
+	self:Message(args.spellId, "red", CL.explosion)
+	self:CDBar(args.spellId, 23.1, CL.explosion)
+	self:ScheduleCallback(207482, 30, function() self:InvasiveSporecapDeath() end)
+	self:PlaySound(args.spellId, "warning")
+end
 
-	function mod:FungalBloom(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red", CL.explosion)
-		self:CDBar(args.spellId, 23.1, CL.explosion)
-		timer = self:ScheduleTimer("InvasiveSporecapDeath", 30)
-		self:PlaySound(args.spellId, "warning")
-	end
-
-	function mod:InvasiveSporecapDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(CL.frontal_cone) -- Fungal Breath
-		self:StopBar(CL.explosion) -- Fungal Bloom
-	end
+function mod:InvasiveSporecapDeath()
+	self:CancelCallback(207482)
+	self:StopBar(CL.frontal_cone) -- Fungal Breath
+	self:StopBar(CL.explosion) -- Fungal Bloom
 end
 
 -- Reno Jackson
 
-do
-	local timer
+function mod:SkullCracker(args)
+	self:Message(args.spellId, "red", CL.casting:format(args.spellName))
+	self:CDBar(args.spellId, 15.8)
+	self:ScheduleCallback(228044, 30, function() self:RenoJacksonDefeated() end)
+	self:PlaySound(args.spellId, "alert")
+end
 
-	function mod:SkullCracker(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red", CL.casting:format(args.spellName))
-		self:CDBar(args.spellId, 15.8)
-		timer = self:ScheduleTimer("RenoJacksonDefeated", 30)
-		self:PlaySound(args.spellId, "alert")
-	end
+function mod:SpikeTraps(args)
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 20.6)
+	self:ScheduleCallback(228044, 30, function() self:RenoJacksonDefeated() end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:SpikeTraps(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 20.6)
-		timer = self:ScheduleTimer("RenoJacksonDefeated", 30)
-		self:PlaySound(args.spellId, "alarm")
+function mod:SupplyBag(args)
+	-- Reno Jackson creates a "Supply Bag" when you defeat him
+	if self:MobId(args.sourceGUID) == 228044 then -- Reno Jackson
+		self:RenoJacksonDefeated()
 	end
+end
 
-	function mod:SupplyBag(args)
-		-- Reno Jackson creates a "Supply Bag" when you defeat him
-		if self:MobId(args.sourceGUID) == 228044 then -- Reno Jackson
-			self:RenoJacksonDefeated()
-		end
-	end
-
-	function mod:RenoJacksonDefeated()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(462686) -- Skull Cracker
-		self:StopBar(400335) -- Steel Traps
-	end
+function mod:RenoJacksonDefeated()
+	self:CancelCallback(228044)
+	self:StopBar(462686) -- Skull Cracker
+	self:StopBar(400335) -- Steel Traps
 end
 
 -- Sir Finley Mrgglton
@@ -354,196 +315,124 @@ end
 
 -- Treasure Wraith
 
-do
-	local timer
+function mod:UmbralSlash(args)
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 17.6)
+	self:ScheduleCallback(208728, 30, function() self:TreasureWraithDeath() end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:UmbralSlash(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 17.6)
-		timer = self:ScheduleTimer("TreasureWraithDeath", 30)
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:Castigate(args)
+	self:Message(args.spellId, "red", CL.casting:format(args.spellName))
+	self:CDBar(args.spellId, 17.5)
+	self:ScheduleCallback(208728, 30, function() self:TreasureWraithDeath() end)
+	self:PlaySound(args.spellId, "alert")
+end
 
-	function mod:Castigate(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red", CL.casting:format(args.spellName))
-		self:CDBar(args.spellId, 17.5)
-		timer = self:ScheduleTimer("TreasureWraithDeath", 30)
-		self:PlaySound(args.spellId, "alert")
-	end
-
-	function mod:TreasureWraithDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(418295) -- Umbral Slash
-		self:StopBar(418297) -- Castigate
-	end
+function mod:TreasureWraithDeath()
+	self:CancelCallback(208728)
+	self:StopBar(418295) -- Umbral Slash
+	self:StopBar(418297) -- Castigate
 end
 
 -- Venombite
 
-do
-	local timer
+function mod:EvasiveDance(args)
+	self:Message(args.spellId, "cyan")
+	self:CDBar(args.spellId, 21.8)
+	self:ScheduleCallback(227632, 30, function() self:VenombiteDeath() end)
+	self:PlaySound(args.spellId, "info")
+end
 
-	function mod:EvasiveDance(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "cyan")
-		self:CDBar(args.spellId, 21.8)
-		timer = self:ScheduleTimer("VenombiteDeath", 30)
-		self:PlaySound(args.spellId, "info")
-	end
+function mod:VenomBite(args)
+	self:Message(args.spellId, "purple", CL.casting:format(args.spellName))
+	self:CDBar(args.spellId, 10.3)
+	self:ScheduleCallback(227632, 30, function() self:VenombiteDeath() end)
+	self:PlaySound(args.spellId, "alert")
+end
 
-	function mod:VenomBite(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "purple", CL.casting:format(args.spellName))
-		self:CDBar(args.spellId, 10.3)
-		timer = self:ScheduleTimer("VenombiteDeath", 30)
-		self:PlaySound(args.spellId, "alert")
-	end
-
-	function mod:VenombiteDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(458325) -- Evasive Dance
-		self:StopBar(458311) -- Venom Bite
-	end
+function mod:VenombiteDeath()
+	self:CancelCallback(227632)
+	self:StopBar(458325) -- Evasive Dance
+	self:StopBar(458311) -- Venom Bite
 end
 
 -- Kas'dru
 
-do
-	local timer
+function mod:InterruptingShout(args)
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 23.0)
+	self:ScheduleCallback(227635, 30, function() self:KasdruDeath() end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:InterruptingShout(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 23.0)
-		timer = self:ScheduleTimer("KasdruDeath", 30)
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:VenomVolley(args)
+	self:Message(args.spellId, "red")
+	self:CDBar(args.spellId, 18.2)
+	self:ScheduleCallback(227635, 30, function() self:KasdruDeath() end)
+	self:PlaySound(args.spellId, "alert")
+end
 
-	function mod:VenomVolley(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red")
-		self:CDBar(args.spellId, 18.2)
-		timer = self:ScheduleTimer("KasdruDeath", 30)
-		self:PlaySound(args.spellId, "alert")
-	end
-
-	function mod:KasdruDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(458397) -- Interrupting Shout
-		self:StopBar(458369) -- Venom Volley
-	end
+function mod:KasdruDeath()
+	self:CancelCallback(227635)
+	self:StopBar(458397) -- Interrupting Shout
+	self:StopBar(458369) -- Venom Volley
 end
 
 -- Tala
 
-do
-	local timer
+function mod:VenomVolley(args)
+	self:Message(args.spellId, "yellow", CL.casting:format(args.spellName))
+	self:CDBar(args.spellId, 17.8)
+	self:ScheduleCallback(227513, 30, function() self:TalaDeath() end)
+	self:PlaySound(args.spellId, "alert")
+end
 
-	function mod:VenomVolley(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow", CL.casting:format(args.spellName))
-		self:CDBar(args.spellId, 17.8)
-		timer = self:ScheduleTimer("TalaDeath", 30)
-		self:PlaySound(args.spellId, "alert")
-	end
-
-	function mod:TalaDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(458104) -- Venom Volley
-	end
+function mod:TalaDeath()
+	self:CancelCallback(227513)
+	self:StopBar(458104) -- Venom Volley
 end
 
 -- Velo
 
-do
-	local timer
+function mod:VoidSlice(args)
+	self:Message(args.spellId, "yellow")
+	self:ScheduleCallback(227514, 30, function() self:VeloDeath() end)
+	self:PlaySound(args.spellId, "alarm")
+end
 
-	function mod:VoidSlice(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		timer = self:ScheduleTimer("VeloDeath", 30)
-		self:PlaySound(args.spellId, "alarm")
-	end
+function mod:VoidSliceSuccess(args)
+	-- doesn't go on cooldown if outranged, 18.2s - 1.5s cast time
+	self:CDBar(args.spellId, 16.7)
+end
 
-	function mod:VoidSliceSuccess(args)
-		-- doesn't go on cooldown if outranged, 18.2s - 1.5s cast time
-		self:CDBar(args.spellId, 16.7)
-	end
+function mod:GraspingDarkness(args)
+	self:Message(args.spellId, "red", CL.casting:format(args.spellName))
+	self:CDBar(args.spellId, 21.8)
+	self:ScheduleCallback(227514, 30, function() self:VeloDeath() end)
+	self:PlaySound(args.spellId, "alert")
+end
 
-	function mod:GraspingDarkness(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red", CL.casting:format(args.spellName))
-		self:CDBar(args.spellId, 21.8)
-		timer = self:ScheduleTimer("VeloDeath", 30)
-		self:PlaySound(args.spellId, "alert")
-	end
-
-	function mod:VeloDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(458090) -- Void Slice
-		self:StopBar(458099) -- Grasping Darkness
-	end
+function mod:VeloDeath()
+	self:CancelCallback(227514)
+	self:StopBar(458090) -- Void Slice
+	self:StopBar(458099) -- Grasping Darkness
 end
 
 -- Anub'vir
 
-do
-	local timer
-
-	function mod:ImpalingSpikes(args)
-		if self:MobId(args.sourceGUID) == 227573 then -- Cast by others
-			if timer then
-				self:CancelTimer(timer)
-			end
-			self:Message(args.spellId, "yellow", CL.spikes)
-			self:CDBar(args.spellId, 13.3, CL.spikes)
-			timer = self:ScheduleTimer("AnubvirDeath", 30)
-			self:PlaySound(args.spellId, "warning")
-		end
+function mod:ImpalingSpikes(args)
+	if self:MobId(args.sourceGUID) == 227573 then -- Cast by others
+		self:Message(args.spellId, "yellow", CL.spikes)
+		self:CDBar(args.spellId, 13.3, CL.spikes)
+		self:ScheduleCallback(227573, 30, function() self:AnubvirDeath() end)
+		self:PlaySound(args.spellId, "warning")
 	end
+end
 
-	function mod:AnubvirDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(CL.spikes) -- Impaling Spikes
-	end
+function mod:AnubvirDeath()
+	self:CancelCallback(227573)
+	self:StopBar(CL.spikes) -- Impaling Spikes
 end
 
 -- Zekvir's Influence
@@ -577,91 +466,72 @@ end
 
 -- Zekvir
 
-do
-	local timer
-
-	function mod:CHAT_MSG_RAID_BOSS_EMOTE(_, msg)
-		-- [CHAT_MSG_RAID_BOSS_EMOTE] |TInterface\\ICONS\\INV_Achievement_RaidNerubian_NerubianHulk.BLP:36|t Zekvir has breached the Delve!#Zekvir
-		-- [CHAT_MSG_RAID_BOSS_EMOTE] |TInterface\\ICONS\\INV_Achievement_RaidNerubian_NerubianHulk.BLP:36|t Zekvir burrows into the ground and escapes!#Zekvir
-		if not self:IsSecret(msg) and msg:find("INV_Achievement_RaidNerubian_NerubianHulk", nil, true) then
-			if not zekvirEngaged then
-				zekvirEngaged = true
-				self:Message("zekvir_breach", "cyan", CL.incoming:format(L.zekvir), L.zekvir_breach_icon)
-				self:PlaySound("zekvir_breach", "long")
-			else
-				self:ZekvirRetreat()
-			end
+function mod:CHAT_MSG_RAID_BOSS_EMOTE(_, msg)
+	-- [CHAT_MSG_RAID_BOSS_EMOTE] |TInterface\\ICONS\\INV_Achievement_RaidNerubian_NerubianHulk.BLP:36|t Zekvir has breached the Delve!#Zekvir
+	-- [CHAT_MSG_RAID_BOSS_EMOTE] |TInterface\\ICONS\\INV_Achievement_RaidNerubian_NerubianHulk.BLP:36|t Zekvir burrows into the ground and escapes!#Zekvir
+	if not self:IsSecret(msg) and msg:find("INV_Achievement_RaidNerubian_NerubianHulk", nil, true) then
+		if not zekvirEngaged then
+			zekvirEngaged = true
+			self:Message("zekvir_breach", "cyan", CL.incoming:format(L.zekvir), L.zekvir_breach_icon)
+			self:PlaySound("zekvir_breach", "long")
+		else
+			self:ZekvirRetreat()
 		end
 	end
+end
 
-	function mod:EnfeeblingSpittle(args)
-		if self:MobId(args.sourceGUID) == 217208 then -- Zekvir rare spawn
-			self:Message(args.spellId, "red", CL.casting:format(args.spellName))
-			self:PlaySound(args.spellId, "alert")
+function mod:EnfeeblingSpittle(args)
+	if self:MobId(args.sourceGUID) == 217208 then -- Zekvir rare spawn
+		self:Message(args.spellId, "red", CL.casting:format(args.spellName))
+		self:PlaySound(args.spellId, "alert")
+	end
+end
+
+function mod:EnfeeblingSpittleInterrupt(args)
+	if self:MobId(args.destGUID) == 217208 then -- Zekvir rare spawn
+		self:CDBar(450505, 15.3)
+		self:ScheduleCallback(217208, 30, function() self:ZekvirRetreat() end)
+	end
+end
+
+function mod:EnfeeblingSpittleSuccess(args)
+	if self:MobId(args.sourceGUID) == 217208 then -- Zekvir rare spawn
+		self:CDBar(args.spellId, 15.3)
+		self:ScheduleCallback(217208, 30, function() self:ZekvirRetreat() end)
+	end
+end
+
+function mod:EnfeeblingSpittleApplied(args)
+	if self:MobId(args.sourceGUID) == 217208 then -- Zekvir rare spawn
+		if self:Me(args.destGUID) then
+			self:PersonalMessage(args.spellId)
+			self:PlaySound(args.spellId, "info", nil, args.destName)
 		end
 	end
+end
 
-	function mod:EnfeeblingSpittleInterrupt(args)
-		if self:MobId(args.destGUID) == 217208 then -- Zekvir rare spawn
-			if timer then
-				self:CancelTimer(timer)
-			end
-			self:CDBar(450505, 15.3)
-			timer = self:ScheduleTimer("ZekvirRetreat", 30)
-		end
+function mod:HorrendousRoar(args)
+	if self:MobId(args.sourceGUID) == 217208 then -- Zekvir rare spawn
+		self:Message(args.spellId, "yellow", CL.fear)
+		self:CDBar(args.spellId, 18.2, CL.fear)
+		self:ScheduleCallback(217208, 30, function() self:ZekvirRetreat() end)
+		self:PlaySound(args.spellId, "alarm")
 	end
+end
 
-	function mod:EnfeeblingSpittleSuccess(args)
-		if self:MobId(args.sourceGUID) == 217208 then -- Zekvir rare spawn
-			if timer then
-				self:CancelTimer(timer)
-			end
-			self:CDBar(args.spellId, 15.3)
-			timer = self:ScheduleTimer("ZekvirRetreat", 30)
-		end
+function mod:AnglersWeb(args)
+	if self:MobId(args.sourceGUID) == 217208 then -- Zekvir rare spawn
+		self:Message(args.spellId, "orange")
+		self:CDBar(args.spellId, 23.1)
+		self:ScheduleCallback(217208, 30, function() self:ZekvirRetreat() end)
+		self:PlaySound(args.spellId, "alarm")
 	end
+end
 
-	function mod:EnfeeblingSpittleApplied(args)
-		if self:MobId(args.sourceGUID) == 217208 then -- Zekvir rare spawn
-			if self:Me(args.destGUID) then
-				self:PersonalMessage(args.spellId)
-				self:PlaySound(args.spellId, "info", nil, args.destName)
-			end
-		end
-	end
-
-	function mod:HorrendousRoar(args)
-		if self:MobId(args.sourceGUID) == 217208 then -- Zekvir rare spawn
-			if timer then
-				self:CancelTimer(timer)
-			end
-			self:Message(args.spellId, "yellow", CL.fear)
-			self:CDBar(args.spellId, 18.2, CL.fear)
-			timer = self:ScheduleTimer("ZekvirRetreat", 30)
-			self:PlaySound(args.spellId, "alarm")
-		end
-	end
-
-	function mod:AnglersWeb(args)
-		if self:MobId(args.sourceGUID) == 217208 then -- Zekvir rare spawn
-			if timer then
-				self:CancelTimer(timer)
-			end
-			self:Message(args.spellId, "orange")
-			self:CDBar(args.spellId, 23.1)
-			timer = self:ScheduleTimer("ZekvirRetreat", 30)
-			self:PlaySound(args.spellId, "alarm")
-		end
-	end
-
-	function mod:ZekvirRetreat()
-		zekvirEngaged = false
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(450505) -- Enfeebling Spittle
-		self:StopBar(CL.fear) -- Horrendous Roar
-		self:StopBar(450519) -- Angler's Web
-	end
+function mod:ZekvirRetreat()
+	zekvirEngaged = false
+	self:CancelCallback(217208)
+	self:StopBar(450505) -- Enfeebling Spittle
+	self:StopBar(CL.fear) -- Horrendous Roar
+	self:StopBar(450519) -- Angler's Web
 end

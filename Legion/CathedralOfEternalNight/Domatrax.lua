@@ -93,45 +93,40 @@ function mod:FelsoulCleave(args)
 end
 
 do
-	local aegisCheck, isOnMe = nil, false
+	local isOnMe = false
 
-	local function periodicCheckForAegisOfAggramar(self)
+	local function periodicCheckForAegisOfAggramar()
 		if isOnMe then
-			self:MessageOld(238410, "blue", "alert", self:Healer() and L.aegis_healing or L.aegis_damage)
-			aegisCheck = self:ScheduleTimer(periodicCheckForAegisOfAggramar, 1.5, self)
-		end
-	end
-
-	local function checkForLackOfAegis(self)
-		if not isOnMe and self:MobId(self:UnitGUID("boss2")) == 118884 then -- make sure the Aegis is not depleted
-			self:MessageOld(238410, "orange", "warning", L.missing_aegis)
+			mod:MessageOld(238410, "blue", "alert", mod:Healer() and L.aegis_healing or L.aegis_damage)
+			mod:ScheduleCallback(238410, 1.5, periodicCheckForAegisOfAggramar)
 		end
 	end
 
 	function mod:ChaoticEnergy(args)
-		if aegisCheck then
-			self:CancelTimer(aegisCheck)
-			aegisCheck = nil
-		end
+		self:CancelCallback(238410)
 		isCastingChaoticEnergy = true
 		self:MessageOld(args.spellId, "orange", "warning")
 		self:CDBar(args.spellId, 37.6)
 		self:CastBar(args.spellId, 5)
 
 		-- give a warning if the player is not in the Aegis during the last 2 seconds of the cast:
-		self:ScheduleTimer(checkForLackOfAegis, 3, self)
+		self:ScheduleCallback(234107, 3, function()
+			if not isOnMe and self:MobId(self:UnitGUID("boss2")) == 118884 then -- make sure the Aegis is not depleted
+				self:MessageOld(238410, "orange", "warning", L.missing_aegis)
+			end
+		end)
 	end
 
 	function mod:ChaoticEnergySuccess()
 		isCastingChaoticEnergy = false
-		aegisCheck = self:ScheduleTimer(periodicCheckForAegisOfAggramar, 1, self)
+		self:ScheduleCallback(238410, 1, periodicCheckForAegisOfAggramar)
 	end
 
 	function mod:AegisApplied(args)
 		if self:Me(args.destGUID) then
 			isOnMe = true
 			if not isCastingChaoticEnergy then
-				periodicCheckForAegisOfAggramar(self)
+				periodicCheckForAegisOfAggramar()
 			end
 		end
 	end
@@ -139,10 +134,7 @@ do
 	function mod:AegisRemoved(args)
 		if self:Me(args.destGUID) then
 			isOnMe = false
-			if aegisCheck then
-				self:CancelTimer(aegisCheck)
-				aegisCheck = nil
-			end
+			self:CancelCallback(238410)
 		end
 	end
 end

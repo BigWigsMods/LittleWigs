@@ -290,19 +290,21 @@ do
 			local heartGuardianSpawning = CL.spawning:format(self:SpellName(-18205))
 			if stage == 3 then
 				self:Bar("adds", 2.5, heartGuardianSpawning, 268007) -- Heart Guardian, Heart Attack
-				self:SimpleTimer(warnHeartGuardian, 2.5)
+				self:ScheduleCallback(268007, 2.5, warnHeartGuardian)
 				if not self:Normal() then
 					self:Bar("adds", 3.5, plagueDoctorSpawning, 268008) -- Snake Charm icon
-					self:SimpleTimer(warnPlagueDoctor, 3.5)
-					self:ScheduleTimer("Bar", 3.5, "adds", 6, plagueDoctorSpawning, 268008) -- Snake Charm icon, 9.5 sec total
-					self:SimpleTimer(warnPlagueDoctor, 9.5)
+					self:ScheduleCallback(268008, 3.5, function()
+						warnPlagueDoctor()
+						self:Bar("adds", 6, plagueDoctorSpawning, 268008) -- Snake Charm icon, 9.5 sec total
+					end)
+					self:ScheduleCallback(2, 9.5, warnPlagueDoctor)
 				end
 			else -- Stage 1 or 2
 				self:Bar("adds", 3.5, heartGuardianSpawning, 268007) -- Heart Guardian, Heart Attack
-				self:SimpleTimer(warnHeartGuardian, 3.5)
+				self:ScheduleCallback(268007, 3.5, warnHeartGuardian)
 				if not self:Normal() then
 					self:Bar("adds", 16.5, plagueDoctorSpawning, 268008) -- Snake Charm icon
-					self:SimpleTimer(warnPlagueDoctor, 16.5)
+					self:ScheduleCallback(268008, 16.5, warnPlagueDoctor)
 				end
 			end
 			if stage ~= 1 then -- Don't show on pull

@@ -92,7 +92,7 @@ function mod:OnEngage()
 
 	self:Bar("imp_servant", 16, L.imp_servant, "spell_warlock_demonsoul")
 	self:Bar("fuming_imp", 19, L.fuming_imp, "spell_deathknight_necroticplague")
-	self:ScheduleTimer("FumingImp", 19)
+	self:ScheduleCallback(115640, 19, function() self:FumingImp() end)
 	self:Bar(243111, 51) -- Dark Fury
 	self:Bar(243027, 62, CL.count:format(self:SpellName(243027), partyCount)) -- Shadow Shield
 
@@ -125,7 +125,7 @@ end
 function mod:FumingImp()
 	self:MessageOld("fuming_imp", "orange", "warning", L.fuming_imp, false)
 	self:CDBar("fuming_imp", 35.2, L.fuming_imp, "spell_deathknight_necroticplague")
-	self:ScheduleTimer("FumingImp", 35.2)
+	self:ScheduleCallback(115640, 35.2, function() self:FumingImp() end)
 end
 
 do

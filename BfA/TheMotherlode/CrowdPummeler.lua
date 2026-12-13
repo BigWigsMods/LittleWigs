@@ -106,19 +106,16 @@ end
 
 do
 	local amount = 0
-	local timerStarted = false
 
 	local function warn()
-		timerStarted = false
 		mod:Message(271867, "purple", CL.stackboss:format(amount, mod:SpellName(271867))) -- Pay to Win
 		mod:PlaySound(271867, "alarm") -- Pay to Win
 	end
 
 	function mod:PayToWinApplied(args)
 		amount = args.amount or 1
-		if not timerStarted then
-			timerStarted = true
-			self:SimpleTimer(warn, 0.2)
+		if not self:HasCallback(271867) then
+			self:ScheduleCallback(271867, 0.2, warn)
 		end
 	end
 end

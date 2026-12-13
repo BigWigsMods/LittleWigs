@@ -582,132 +582,100 @@ end
 
 -- Nar'zudah
 
-do
-	local timer
+function mod:NarzudahEngaged(guid)
+	self:CDBar(345623, 6.0) -- Death Burst
+	self:Nameplate(345623, 6.0, guid) -- Death Burst
+	self:CDBar(335141, 7.0) -- Dark Shroud
+	self:Nameplate(335141, 7.0, guid) -- Dark Shroud
+	self:CDBar(327396, 11.4) -- Grim Fate
+	self:Nameplate(327396, 11.4, guid) -- Grim Fate
+	self:ScheduleCallback(165824, 30, function() self:NarzudahDeath() end)
+end
 
-	function mod:NarzudahEngaged(guid)
-		self:CDBar(345623, 6.0) -- Death Burst
-		self:Nameplate(345623, 6.0, guid) -- Death Burst
-		self:CDBar(335141, 7.0) -- Dark Shroud
-		self:Nameplate(335141, 7.0, guid) -- Dark Shroud
-		self:CDBar(327396, 11.4) -- Grim Fate
-		self:Nameplate(327396, 11.4, guid) -- Grim Fate
-		timer = self:ScheduleTimer("NarzudahDeath", 30)
+function mod:DarkShroud(args)
+	self:Message(args.spellId, "red")
+	self:CDBar(args.spellId, 22.3)
+	self:Nameplate(args.spellId, 22.3, args.sourceGUID)
+	if self:Dispeller("magic", true) then
+		self:PlaySound(args.spellId, "warning")
+	else
+		self:PlaySound(args.spellId, "alert")
 	end
+	self:ScheduleCallback(165824, 30, function() self:NarzudahDeath() end)
+end
 
-	function mod:DarkShroud(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red")
-		self:CDBar(args.spellId, 22.3)
-		self:Nameplate(args.spellId, 22.3, args.sourceGUID)
-		if self:Dispeller("magic", true) then
-			self:PlaySound(args.spellId, "warning")
-		else
-			self:PlaySound(args.spellId, "alert")
-		end
-		timer = self:ScheduleTimer("NarzudahDeath", 30)
-	end
+function mod:DarkShroudRemoved(args)
+	self:Message(args.spellId, "green", CL.removed:format(args.spellName))
+	self:PlaySound(args.spellId, "info")
+end
 
-	function mod:DarkShroudRemoved(args)
-		self:Message(args.spellId, "green", CL.removed:format(args.spellName))
-		self:PlaySound(args.spellId, "info")
-	end
+function mod:NarzudahGrimFate(args)
+	self:CDBar(327396, 20.7)
+	self:Nameplate(327396, 20.7, args.sourceGUID)
+	self:ScheduleCallback(165824, 30, function() self:NarzudahDeath() end)
+end
 
-	function mod:NarzudahGrimFate(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(327396, 20.7)
-		self:Nameplate(327396, 20.7, args.sourceGUID)
-		timer = self:ScheduleTimer("NarzudahDeath", 30)
-	end
+function mod:DeathBurst(args)
+	self:Message(args.spellId, "orange")
+	self:CDBar(args.spellId, 17.0)
+	self:Nameplate(args.spellId, 17.0, args.sourceGUID)
+	self:PlaySound(args.spellId, "alarm")
+	self:ScheduleCallback(165824, 30, function() self:NarzudahDeath() end)
+end
 
-	function mod:DeathBurst(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:CDBar(args.spellId, 17.0)
-		self:Nameplate(args.spellId, 17.0, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-		timer = self:ScheduleTimer("NarzudahDeath", 30)
-	end
-
-	function mod:NarzudahDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(335141) -- Dark Shroud
-		self:StopBar(327396) -- Grim Fate
-		self:StopBar(345623) -- Death Burst
-		if args then
-			self:ClearNameplate(args.destGUID)
-		end
+function mod:NarzudahDeath(args)
+	self:CancelCallback(165824)
+	self:StopBar(335141) -- Dark Shroud
+	self:StopBar(327396) -- Grim Fate
+	self:StopBar(345623) -- Death Burst
+	if args then
+		self:ClearNameplate(args.destGUID)
 	end
 end
 
 -- Skeletal Monstrosity
 
-do
-	local timer
+function mod:SkeletalMonstrosityEngaged(guid)
+	self:CDBar(324394, 4.6) -- Shatter
+	self:Nameplate(324394, 4.6, guid) -- Shatter
+	self:CDBar(324372, 9.5) -- Reaping Winds
+	self:Nameplate(324372, 9.5, guid) -- Reaping Winds
+	self:CDBar(324387, 15.6) -- Rigid Spikes
+	self:Nameplate(324387, 15.6, guid) -- Rigid Spikes
+	self:ScheduleCallback(165197, 30, function() self:SkeletalMonstrosityDeath() end)
+end
 
-	function mod:SkeletalMonstrosityEngaged(guid)
-		self:CDBar(324394, 4.6) -- Shatter
-		self:Nameplate(324394, 4.6, guid) -- Shatter
-		self:CDBar(324372, 9.5) -- Reaping Winds
-		self:Nameplate(324372, 9.5, guid) -- Reaping Winds
-		self:CDBar(324387, 15.6) -- Rigid Spikes
-		self:Nameplate(324387, 15.6, guid) -- Rigid Spikes
-		timer = self:ScheduleTimer("SkeletalMonstrosityDeath", 30)
-	end
+function mod:Shatter(args)
+	self:Message(args.spellId, "purple")
+	self:CDBar(args.spellId, 17.0)
+	self:Nameplate(args.spellId, 17.0, args.sourceGUID)
+	self:PlaySound(args.spellId, "alert")
+	self:ScheduleCallback(165197, 30, function() self:SkeletalMonstrosityDeath() end)
+end
 
-	function mod:Shatter(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "purple")
-		self:CDBar(args.spellId, 17.0)
-		self:Nameplate(args.spellId, 17.0, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-		timer = self:ScheduleTimer("SkeletalMonstrosityDeath", 30)
-	end
+function mod:FrigidSpikes(args)
+	self:Message(args.spellId, "yellow")
+	self:CDBar(args.spellId, 12.1)
+	self:Nameplate(args.spellId, 12.1, args.sourceGUID)
+	self:PlaySound(args.spellId, "alert")
+	self:ScheduleCallback(165197, 30, function() self:SkeletalMonstrosityDeath() end)
+end
 
-	function mod:FrigidSpikes(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "yellow")
-		self:CDBar(args.spellId, 12.1)
-		self:Nameplate(args.spellId, 12.1, args.sourceGUID)
-		self:PlaySound(args.spellId, "alert")
-		timer = self:ScheduleTimer("SkeletalMonstrosityDeath", 30)
-	end
+function mod:ReapingWinds(args)
+	self:Message(args.spellId, "orange")
+	self:CDBar(args.spellId, 20.2)
+	self:Nameplate(args.spellId, 20.2, args.sourceGUID)
+	self:PlaySound(args.spellId, "alarm")
+	self:ScheduleCallback(165197, 30, function() self:SkeletalMonstrosityDeath() end)
+end
 
-	function mod:ReapingWinds(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:CDBar(args.spellId, 20.2)
-		self:Nameplate(args.spellId, 20.2, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-		timer = self:ScheduleTimer("SkeletalMonstrosityDeath", 30)
-	end
-
-	function mod:SkeletalMonstrosityDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(324394) -- Shatter
-		self:StopBar(324387) -- Rigid Spikes
-		self:StopBar(324372) -- Reaping Winds
-		if args then
-			self:ClearNameplate(args.destGUID)
-		end
+function mod:SkeletalMonstrosityDeath(args)
+	self:CancelCallback(165197)
+	self:StopBar(324394) -- Shatter
+	self:StopBar(324387) -- Rigid Spikes
+	self:StopBar(324372) -- Reaping Winds
+	if args then
+		self:ClearNameplate(args.destGUID)
 	end
 end
 
@@ -886,113 +854,84 @@ end
 
 -- Goregrind
 
-do
-	local timer
+function mod:GoregrindEngaged(guid)
+	self:CDBar(338357, 4.3) -- Tenderize
+	self:Nameplate(338357, 4.3, guid) -- Tenderize
+	self:CDBar(338456, 7.9) -- Mutilate
+	self:Nameplate(338456, 7.9, guid) -- Mutilate
+	self:CDBar(333477, 10.3) -- Gut Slice
+	self:Nameplate(333477, 10.3, guid) -- Gut Slice
+	self:ScheduleCallback(163621, 30, function() self:GoregrindDeath() end)
+end
 
-	function mod:GoregrindEngaged(guid)
-		self:CDBar(338357, 4.3) -- Tenderize
-		self:Nameplate(338357, 4.3, guid) -- Tenderize
-		self:CDBar(338456, 7.9) -- Mutilate
-		self:Nameplate(338456, 7.9, guid) -- Mutilate
-		self:CDBar(333477, 10.3) -- Gut Slice
-		self:Nameplate(333477, 10.3, guid) -- Gut Slice
-		timer = self:ScheduleTimer("GoregrindDeath", 30)
-	end
+function mod:GutSlice(args)
+	self:Message(args.spellId, "red")
+	self:CDBar(args.spellId, 14.5)
+	self:Nameplate(args.spellId, 14.5, args.sourceGUID)
+	self:PlaySound(args.spellId, "alarm")
+	self:ScheduleCallback(163621, 30, function() self:GoregrindDeath() end)
+end
 
-	function mod:GutSlice(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "red")
-		self:CDBar(args.spellId, 14.5)
-		self:Nameplate(args.spellId, 14.5, args.sourceGUID)
-		self:PlaySound(args.spellId, "alarm")
-		timer = self:ScheduleTimer("GoregrindDeath", 30)
-	end
+function mod:GoregrindTenderize(args)
+	self:CDBar(338357, 12.1)
+	self:Nameplate(338357, 12.1, args.sourceGUID)
+	self:ScheduleCallback(163621, 30, function() self:GoregrindDeath() end)
+end
 
-	function mod:GoregrindTenderize(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(338357, 12.1)
-		self:Nameplate(338357, 12.1, args.sourceGUID)
-		timer = self:ScheduleTimer("GoregrindDeath", 30)
-	end
+function mod:GoregrindMutilate(args)
+	self:CDBar(338456, 12.1)
+	self:Nameplate(338456, 12.1, args.sourceGUID)
+	self:ScheduleCallback(163621, 30, function() self:GoregrindDeath() end)
+end
 
-	function mod:GoregrindMutilate(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(338456, 12.1)
-		self:Nameplate(338456, 12.1, args.sourceGUID)
-		timer = self:ScheduleTimer("GoregrindDeath", 30)
-	end
-
-	function mod:GoregrindDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(333477) -- Gut Slice
-		self:StopBar(338357) -- Tenderize
-		self:StopBar(338456) -- Mutilate
-		if args then
-			self:ClearNameplate(args.destGUID)
-		end
+function mod:GoregrindDeath(args)
+	self:CancelCallback(163621)
+	self:StopBar(333477) -- Gut Slice
+	self:StopBar(338357) -- Tenderize
+	self:StopBar(338456) -- Mutilate
+	if args then
+		self:ClearNameplate(args.destGUID)
 	end
 end
 
 -- Rotspew
 
+function mod:RotspewEngaged(guid)
+	self:CDBar(338456, 4.6) -- Mutilate
+	self:Nameplate(338456, 4.6, guid) -- Mutilate
+	self:CDBar(333479, 8.2) -- Spew Disease
+	self:Nameplate(333479, 8.2, guid) -- Spew Disease
+	self:ScheduleCallback(163620, 30, function() self:RotspewDeath() end)
+end
+
 do
-	local timer
-
-	function mod:RotspewEngaged(guid)
-		self:CDBar(338456, 4.6) -- Mutilate
-		self:Nameplate(338456, 4.6, guid) -- Mutilate
-		self:CDBar(333479, 8.2) -- Spew Disease
-		self:Nameplate(333479, 8.2, guid) -- Spew Disease
-		timer = self:ScheduleTimer("RotspewDeath", 30)
-	end
-
-	do
-		local function printTarget(self, name, guid)
-			self:TargetMessage(333479, "yellow", name)
-			self:PlaySound(333479, "alert", nil, name)
-			if self:Me(guid) then
-				self:Say(333479, nil, nil, "Spew Disease")
-			end
-		end
-
-		function mod:SpewDisease(args)
-			if timer then
-				self:CancelTimer(timer)
-			end
-			self:GetUnitTarget(printTarget, 0.2, args.sourceGUID)
-			self:CDBar(args.spellId, 11.7)
-			self:Nameplate(args.spellId, 11.7, args.sourceGUID)
-			timer = self:ScheduleTimer("RotspewDeath", 30)
+	local function printTarget(self, name, guid)
+		self:TargetMessage(333479, "yellow", name)
+		self:PlaySound(333479, "alert", nil, name)
+		if self:Me(guid) then
+			self:Say(333479, nil, nil, "Spew Disease")
 		end
 	end
 
-	function mod:RotspewMutilate(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:CDBar(338456, 11.8)
-		self:Nameplate(338456, 11.8, args.sourceGUID)
-		timer = self:ScheduleTimer("RotspewDeath", 30)
+	function mod:SpewDisease(args)
+		self:GetUnitTarget(printTarget, 0.2, args.sourceGUID)
+		self:CDBar(args.spellId, 11.7)
+		self:Nameplate(args.spellId, 11.7, args.sourceGUID)
+		self:ScheduleCallback(163620, 30, function() self:RotspewDeath() end)
 	end
+end
 
-	function mod:RotspewDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(333479) -- Spew Disease
-		self:StopBar(338456) -- Mutilate
-		if args then
-			self:ClearNameplate(args.destGUID)
-		end
+function mod:RotspewMutilate(args)
+	self:CDBar(338456, 11.8)
+	self:Nameplate(338456, 11.8, args.sourceGUID)
+	self:ScheduleCallback(163620, 30, function() self:RotspewDeath() end)
+end
+
+function mod:RotspewDeath(args)
+	self:CancelCallback(163620)
+	self:StopBar(333479) -- Spew Disease
+	self:StopBar(338456) -- Mutilate
+	if args then
+		self:ClearNameplate(args.destGUID)
 	end
 end

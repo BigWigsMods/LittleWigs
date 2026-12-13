@@ -18,7 +18,6 @@ local bladestormCount = 1
 
 local runeTimers = {42, 14, 82, 43, 11, 45, 11, 11}
 local shieldTimers = {96, 70, 120, 65}
-local bloodTimer = nil
 
 --------------------------------------------------------------------------------
 -- Localization
@@ -90,7 +89,7 @@ function mod:OnEngage()
 	self:Bar(237947, 27) -- Berserker's Rage
 	self:Bar(237914, 42) -- Runic Detonation
 	self:Bar(237945, 61) -- Blood of the Father
-	bloodTimer = self:ScheduleTimer("CheckBloodCast", 63)
+	self:ScheduleCallback(237945, 63, function() self:CheckBloodCast() end)
 	self:Bar(237949, 96) -- Ancestral Knowledge
 	self:Bar(237730, 110) -- Dark Wings
 end
@@ -116,8 +115,9 @@ function mod:BloodOfTheFatherCast(args)
 	if bloodCount < 4 then
 		local cd = bloodCount == 2 and 70 or 100 -- 60 70 100
 		self:Bar(args.spellId, cd)
-		self:CancelTimer(bloodTimer)
-		bloodTimer = self:ScheduleTimer("CheckBloodCast", cd + 2)
+		self:ScheduleCallback(237945, cd + 2, function() self:CheckBloodCast() end)
+	else
+		self:CancelCallback(237945)
 	end
 end
 
@@ -128,7 +128,7 @@ function mod:CheckBloodCast()
 	if bloodCount < 4 then
 		local cd = bloodCount == 2 and 70 or 100
 		self:Bar(237945, cd - 2)
-		bloodTimer = self:ScheduleTimer("CheckBloodCast", cd)
+		self:ScheduleCallback(237945, cd, function() self:CheckBloodCast() end)
 	end
 end
 
@@ -154,7 +154,7 @@ do
 			self:StopBar(args.spellName)
 			self:MessageOld(args.spellId, "orange", "alarm", CL.soon:format(args.spellName))
 			self:Bar(args.spellId, 5, 100, args.spellId) -- 100 = Charge
-			self:ScheduleTimer("CDBar", 5, args.spellId, 15) -- mostly ~20
+			self:ScheduleCallback(237730, 5, function() self:CDBar(237730, 15) end) -- mostly ~20
 		end
 	end
 end

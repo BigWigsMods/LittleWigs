@@ -252,9 +252,9 @@ function mod:RewindTimeflowTimeline(eventInfo) -- Rewind Timeflow
 			self:Message(376208, "green", barText)
 			-- 4s cast into a 12s channel
 			self:CastBar(376208, 4, 2)
-			self:ScheduleTimer(function()
+			self:ScheduleCallback(376208, 4, function()
 				self:Bar(376208, 12, self:GetRename(376208, 3))
-			end, 4)
+			end)
 			self:PlaySound(376208, "long")
 		end
 	}

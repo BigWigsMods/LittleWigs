@@ -240,37 +240,24 @@ end
 
 -- Defier Draghar
 
-do
-	local timer
+function mod:BlazingRush(args)
+	self:Message(args.spellId, "orange")
+	self:PlaySound(args.spellId, "alarm")
+	self:CDBar(args.spellId, 17.0)
+	self:ScheduleCallback(187897, 30, function() self:DefierDragharDeath() end)
+end
 
-	function mod:BlazingRush(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:PlaySound(args.spellId, "alarm")
-		self:CDBar(args.spellId, 17.0)
-		timer = self:ScheduleTimer("DefierDragharDeath", 30)
-	end
+function mod:SteelBarrage(args)
+	self:Message(args.spellId, "purple")
+	self:PlaySound(args.spellId, "alert")
+	self:CDBar(args.spellId, 17.0)
+	self:ScheduleCallback(187897, 30, function() self:DefierDragharDeath() end)
+end
 
-	function mod:SteelBarrage(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "purple")
-		self:PlaySound(args.spellId, "alert")
-		self:CDBar(args.spellId, 17.0)
-		timer = self:ScheduleTimer("DefierDragharDeath", 30)
-	end
-
-	function mod:DefierDragharDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(372087) -- Blazing Rush
-		self:StopBar(372047) -- Steel Barrage
-	end
+function mod:DefierDragharDeath(args)
+	self:CancelCallback(187897)
+	self:StopBar(372087) -- Blazing Rush
+	self:StopBar(372047) -- Steel Barrage
 end
 
 -- Primalist Flamedancer
@@ -329,100 +316,67 @@ end
 -- Thunderhead
 
 do
-	-- this timer is used to schedule StopBars on abilities, this way if you pull and
-	-- reset the mob (or wipe) the bars won't be stuck for the rest of the dungeon.
-	local timer
+	local playerList = {}
 
-	do
-		local playerList = {}
-
-		function mod:RollingThunder(args)
-			if timer then
-				self:CancelTimer(timer)
-			end
-			playerList = {}
-			self:CDBar(args.spellId, 22)
-			timer = self:ScheduleTimer("ThunderheadDeath", 30)
-		end
-
-		function mod:RollingThunderApplied(args)
-			playerList[#playerList+1] = args.destName
-			self:TargetsMessage(392640, "red", playerList, 2)
-			self:PlaySound(392640, "alert", nil, playerList)
-		end
+	function mod:RollingThunder(args)
+		playerList = {}
+		self:CDBar(args.spellId, 22)
+		self:ScheduleCallback(197698, 30, function() self:ThunderheadDeath() end)
 	end
 
-	function mod:StormBreath(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:PlaySound(args.spellId, "alarm")
-		self:CDBar(args.spellId, 14.5)
-		timer = self:ScheduleTimer("ThunderheadDeath", 30)
+	function mod:RollingThunderApplied(args)
+		playerList[#playerList+1] = args.destName
+		self:TargetsMessage(392640, "red", playerList, 2)
+		self:PlaySound(392640, "alert", nil, playerList)
 	end
+end
 
-	function mod:ThunderJaw(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "purple")
-		self:PlaySound(args.spellId, "alert")
-		self:CDBar(args.spellId, 19.3)
-		timer = self:ScheduleTimer("ThunderheadDeath", 30)
-	end
+function mod:StormBreath(args)
+	self:Message(args.spellId, "orange")
+	self:PlaySound(args.spellId, "alarm")
+	self:CDBar(args.spellId, 14.5)
+	self:ScheduleCallback(197698, 30, function() self:ThunderheadDeath() end)
+end
 
-	function mod:ThunderheadDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(392640) -- Rolling Thunder
-		self:StopBar(391726) -- Storm Breath
-		self:StopBar(392395) -- Thunder Jaw
-	end
+function mod:ThunderJaw(args)
+	self:Message(args.spellId, "purple")
+	self:PlaySound(args.spellId, "alert")
+	self:CDBar(args.spellId, 19.3)
+	self:ScheduleCallback(197698, 30, function() self:ThunderheadDeath() end)
+end
+
+function mod:ThunderheadDeath(args)
+	self:CancelCallback(197698)
+	self:StopBar(392640) -- Rolling Thunder
+	self:StopBar(391726) -- Storm Breath
+	self:StopBar(392395) -- Thunder Jaw
 end
 
 -- Flamegullet
 
-do
-	-- this timer is used to schedule StopBars on abilities, this way if you pull and
-	-- reset the mob (or wipe) the bars won't be stuck for the rest of the dungeon.
-	local timer
+function mod:FlameBreath(args)
+	self:Message(args.spellId, "orange")
+	self:PlaySound(args.spellId, "alarm")
+	self:CDBar(args.spellId, 14.5)
+	self:ScheduleCallback(197697, 30, function() self:FlamegulletDeath() end)
+end
 
-	function mod:FlameBreath(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:PlaySound(args.spellId, "alarm")
-		self:CDBar(args.spellId, 14.5)
-		timer = self:ScheduleTimer("FlamegulletDeath", 30)
-	end
+function mod:FireMaw(args)
+	self:Message(args.spellId, "purple")
+	self:PlaySound(args.spellId, "alert")
+	self:CDBar(args.spellId, 23.0)
+	self:ScheduleCallback(197697, 30, function() self:FlamegulletDeath() end)
+end
 
-	function mod:FireMaw(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "purple")
-		self:PlaySound(args.spellId, "alert")
-		self:CDBar(args.spellId, 23.0)
-		timer = self:ScheduleTimer("FlamegulletDeath", 30)
-	end
+function mod:MoltenBlood(args)
+	self:Message(args.spellId, "red", CL.percent:format(50, args.spellName))
+	self:PlaySound(args.spellId, "long")
+end
 
-	function mod:MoltenBlood(args)
-		self:Message(args.spellId, "red", CL.percent:format(50, args.spellName))
-		self:PlaySound(args.spellId, "long")
-	end
-
-	function mod:FlamegulletDeath(args)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(391723) -- Flame Breath
-		self:StopBar(392394) -- Fire Maw
-	end
+function mod:FlamegulletDeath(args)
+	self:CancelCallback(197697)
+	self:StopBar(391723) -- Flame Breath
+	self:StopBar(392394) -- Fire Maw
 end
 
 -- Tempest Channeler

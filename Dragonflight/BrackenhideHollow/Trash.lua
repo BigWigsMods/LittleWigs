@@ -515,10 +515,6 @@ end
 -- Stinkbreath
 
 do
-	-- use this timer to schedule StopBars on both abilities, this way if you pull
-	-- and reset the mob (or wipe) the bars won't be stuck for the rest of the dungeon.
-	local timer
-
 	local function printTarget(self, name, guid)
 		self:TargetMessage(388060, "red", name)
 		self:PlaySound(388060, "alarm", nil, name)
@@ -528,32 +524,23 @@ do
 	end
 
 	function mod:StinkBreath(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
 		self:GetUnitTarget(printTarget, 0.2, args.sourceGUID)
 		self:CDBar(args.spellId, 15.8)
-		timer = self:ScheduleTimer("StinkbreathDeath", 30)
+		self:ScheduleCallback(187033, 30, function() self:StinkbreathDeath() end)
 	end
+end
 
-	function mod:ViolentWhirlwind(args)
-		if timer then
-			self:CancelTimer(timer)
-		end
-		self:Message(args.spellId, "orange")
-		self:PlaySound(args.spellId, "alarm")
-		self:CDBar(args.spellId, 18.2)
-		timer = self:ScheduleTimer("StinkbreathDeath", 30)
-	end
+function mod:ViolentWhirlwind(args)
+	self:Message(args.spellId, "orange")
+	self:PlaySound(args.spellId, "alarm")
+	self:CDBar(args.spellId, 18.2)
+	self:ScheduleCallback(187033, 30, function() self:StinkbreathDeath() end)
+end
 
-	function mod:StinkbreathDeath()
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
-		self:StopBar(388060) -- Stink Breath
-		self:StopBar(388046) -- Violent Whirlwind
-	end
+function mod:StinkbreathDeath()
+	self:CancelCallback(187033)
+	self:StopBar(388060) -- Stink Breath
+	self:StopBar(388046) -- Violent Whirlwind
 end
 
 -- Rageclaw

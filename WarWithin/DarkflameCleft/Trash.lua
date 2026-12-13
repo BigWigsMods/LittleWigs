@@ -424,9 +424,8 @@ end
 -- Sootsnout
 
 do
-	local duration, timer, prevGUID = 40, nil, nil
+	local duration, prevGUID = 40, nil
 	local function ClearNPC()
-		timer = nil
 		mod:ClearNameplate(prevGUID)
 		prevGUID = nil
 		mod:StopBar(426295) -- Flaming Tether
@@ -439,18 +438,15 @@ do
 		self:Nameplate(426295, 18.9, guid) -- Flaming Tether
 		self:CDBar(1218131, 9.2) -- Burning Candles
 		self:Nameplate(1218131, 9.2, guid) -- Burning Candles
-		timer = self:ScheduleTimer(ClearNPC, duration)
+		self:ScheduleCallback(212412, duration, ClearNPC)
 	end
 
 	function mod:FlamingTether(args)
 		prevGUID = args.sourceGUID
-		if timer then
-			self:CancelTimer(timer)
-		end
 		self:Message(args.spellId, "red", CL.casting:format(args.spellName))
 		self:Nameplate(args.spellId, 0, args.sourceGUID)
 		self:PlaySound(args.spellId, "alert")
-		timer = self:ScheduleTimer(ClearNPC, duration)
+		self:ScheduleCallback(212412, duration, ClearNPC)
 	end
 
 	function mod:FlamingTetherInterrupt(args)
@@ -470,14 +466,11 @@ do
 			if args.time - prev > 5 then
 				prev = args.time
 				prevGUID = args.sourceGUID
-				if timer then
-					self:CancelTimer(timer)
-				end
 				self:Message(args.spellId, "cyan")
 				self:CDBar(args.spellId, 12.2)
 				self:Nameplate(args.spellId, 12.2, args.sourceGUID)
 				self:PlaySound(args.spellId, "info")
-				timer = self:ScheduleTimer(ClearNPC, duration)
+				self:ScheduleCallback(212412, duration, ClearNPC)
 			end
 		end
 	end
@@ -495,20 +488,15 @@ do
 
 	function mod:CeaselessFlame(args)
 		prevGUID = args.sourceGUID
-		if timer then
-			self:CancelTimer(timer)
-		end
 		-- this is only cast if the tank is grabbed by One-Hand Headlock or if Torchsnarl is dead
 		self:Message(args.spellId, "yellow")
 		self:PlaySound(args.spellId, "alarm")
-		timer = self:ScheduleTimer(ClearNPC, duration)
+		self:ScheduleCallback(212412, duration, ClearNPC)
 	end
 
 	function mod:SootsnoutDeath(args)
 		prevGUID = args.destGUID
-		if timer then
-			self:CancelTimer(timer)
-		end
+		self:CancelCallback(212412)
 		ClearNPC()
 	end
 end
@@ -516,9 +504,8 @@ end
 -- Torchsnarl
 
 do
-	local duration, timer, prevGUID = 45, nil, nil
+	local duration, prevGUID = 45, nil
 	local function ClearNPC()
-		timer = nil
 		mod:ClearNameplate(prevGUID)
 		prevGUID = nil
 		mod:StopBar(426619) -- One-Hand Headlock
@@ -531,7 +518,7 @@ do
 		self:Nameplate(426619, 0.9, guid) -- One-Hand Headlock
 		self:CDBar(1218117, 6.9) -- Massive Stomp
 		self:Nameplate(1218117, 6.9, guid) -- Massive Stomp
-		timer = self:ScheduleTimer(ClearNPC, duration)
+		self:ScheduleCallback(212411, duration, ClearNPC)
 	end
 
 	do
@@ -545,13 +532,10 @@ do
 
 		function mod:OneHandHeadlock(args)
 			prevGUID = args.sourceGUID
-			if timer then
-				self:CancelTimer(timer)
-			end
 			self:GetUnitTarget(printTarget, 0.1, args.sourceGUID)
 			self:CDBar(args.spellId, 36.4)
 			self:Nameplate(args.spellId, 36.4, args.sourceGUID)
-			timer = self:ScheduleTimer(ClearNPC, duration)
+			self:ScheduleCallback(212411, duration, ClearNPC)
 		end
 	end
 
@@ -564,32 +548,24 @@ do
 
 	function mod:MassiveStomp(args)
 		prevGUID = args.sourceGUID
-		if timer then
-			self:CancelTimer(timer)
-		end
 		self:Message(args.spellId, "yellow")
 		self:CDBar(args.spellId, 18.2)
 		self:Nameplate(args.spellId, 18.2, args.sourceGUID)
 		self:PlaySound(args.spellId, "alert")
-		timer = self:ScheduleTimer(ClearNPC, duration)
+		self:ScheduleCallback(212411, duration, ClearNPC)
 	end
 
 	function mod:Pyropummel(args)
 		prevGUID = args.sourceGUID
-		if timer then
-			self:CancelTimer(timer)
-		end
 		-- this is only cast if someone is rooted by Flaming Tether or if Sootsnout is dead
 		self:Message(args.spellId, "orange")
 		self:PlaySound(args.spellId, "alarm")
-		timer = self:ScheduleTimer(ClearNPC, duration)
+		self:ScheduleCallback(212411, duration, ClearNPC)
 	end
 
 	function mod:TorchsnarlDeath(args)
 		prevGUID = args.destGUID
-		if timer then
-			self:CancelTimer(timer)
-		end
+		self:CancelCallback(212411)
 		ClearNPC()
 	end
 end
@@ -700,7 +676,7 @@ do
 				self:Message("minecart", "green", L.minecart_over:format(self:TableToString(winnerList, winnerCount), score), L.minecart_icon, nil, 5) -- display message for 5s
 				self:PlaySound("minecart", "info")
 				-- close infobox after 10 seconds
-				self:SimpleTimer(function() self:CloseInfo("minecart") end, 10)
+				self:ScheduleCallback(423374, 10, function() self:CloseInfo("minecart") end)
 			end
 		end
 	end

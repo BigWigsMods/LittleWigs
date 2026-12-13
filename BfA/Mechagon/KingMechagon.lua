@@ -15,7 +15,6 @@ mod:SetStage(1)
 
 local megaZapCount = 1
 local clickCount = 0
-local recalibrateTimer = nil
 local castingMagnetoArm = false
 
 --------------------------------------------------------------------------------
@@ -81,25 +80,20 @@ function mod:OnBossEnable()
 	self:Log("SPELL_CAST_SUCCESS", "ClickButton", 292785)
 end
 
-do
-	local function hardModeCheck()
-		if mod:GetBossId(151168) then -- Annihilo-tron 5000, only active on hard mode
-			mod:Bar("hardmode", 32.1, L.hardmode, L.hardmode_icon) -- H.A.R.D.M.O.D.E.
-		end
-	end
-
-	function mod:OnEngage()
-		megaZapCount = 1
-		recalibrateTimer = nil
-		castingMagnetoArm = false
-		self:SetStage(1)
-		self:CDBar(291865, 5.8) -- Recalibrate
-		self:CDBar(291928, 9.5) -- Mega-Zap
-		self:CDBar(291613, 30.0) -- Take Off
-		if self:Mythic() and not self:MythicPlus() then
-			clickCount = 0
-			self:SimpleTimer(hardModeCheck, 0.1)
-		end
+function mod:OnEngage()
+	megaZapCount = 1
+	castingMagnetoArm = false
+	self:SetStage(1)
+	self:CDBar(291865, 5.8) -- Recalibrate
+	self:CDBar(291928, 9.5) -- Mega-Zap
+	self:CDBar(291613, 30.0) -- Take Off
+	if self:Mythic() and not self:MythicPlus() then
+		clickCount = 0
+		self:ScheduleCallback(292750, 0.1, function()
+			if self:GetBossId(151168) then -- Annihilo-tron 5000, only active on hard mode
+				self:Bar("hardmode", 32.1, L.hardmode, L.hardmode_icon) -- H.A.R.D.M.O.D.E.
+			end
+		end)
 	end
 end
 
@@ -180,7 +174,7 @@ do
 			prev = castGUID
 			self:UnregisterEvent(event)
 			-- the first Recalibrate occurs alongside 302377, after that it's a 8s repeater
-			recalibrateTimer = self:ScheduleRepeatingTimer("RecalibrateStage2", 8, self)
+			self:ScheduleCallback(291865, 8, function() self:RecalibrateStage2() end)
 			self:Message(291865, "orange") -- Recalibrate
 			self:CDBar(291865, 8.0) -- Recalibrate
 			self:CDBar(292264, {10.9, 17.7}) -- Mega-Zap (Stage 2)
@@ -203,22 +197,20 @@ end
 do
 	local prev = 0
 	function mod:RecalibrateSuccess(args)
-		-- if recalibrateTimer is nil then either we reloaded or the USCS for 302377 was missed.
+		-- if no callback is scheduled then either we reloaded or the USCS for 302377 was missed.
 		-- we can guess when the next Recalibrate will be (though it won't be exact because of variable travel time).
-		if not recalibrateTimer and self:GetStage() == 2 and args.time - prev > 4 then
+		if not self:HasCallback(291865) and self:GetStage() == 2 and args.time - prev > 4 then
 			prev = args.time
 			-- 8s timer - 3s cast - ~.2s travel time = approximately 4.8s
-			self:ScheduleTimer("RecalibrateStage2", 4.8, self)
+			self:ScheduleCallback(291865, 4.8, function() self:RecalibrateStage2() end)
 		end
 	end
 end
 
 do
 	local prev = 0
-	function mod:RecalibrateStage2() -- only called from :ScheduleTimer or :ScheduleRepeatingTimer
-		if not recalibrateTimer then
-			recalibrateTimer = self:ScheduleRepeatingTimer("RecalibrateStage2", 8, self)
-		end
+	function mod:RecalibrateStage2()
+		self:ScheduleCallback(291865, 8, function() self:RecalibrateStage2() end)
 		-- casts during Magneto Arm will be skipped
 		if not castingMagnetoArm then
 			prev = GetTime()
@@ -244,7 +236,7 @@ end
 
 function mod:MagnetoArmRemoved()
 	-- the cast ends (magnet despawns) 1s after the aura is removed from the boss
-	self:SimpleTimer(function() castingMagnetoArm = false end, 1)
+	self:ScheduleCallback(283143, 1, function() castingMagnetoArm = false end)
 end
 
 do
@@ -277,10 +269,7 @@ function mod:ProtocolNinetyNine(args)
 end
 
 function mod:OmegaBusterDeath(args)
-	if recalibrateTimer then
-		self:CancelTimer(recalibrateTimer)
-		recalibrateTimer = nil
-	end
+	self:CancelCallback(291865)
 	self:StopBar(292264) -- Mega-Zap (Stage 2)
 	self:StopBar(283534) -- Magneto Arm
 	self:StopBar(291865) -- Recalibrate

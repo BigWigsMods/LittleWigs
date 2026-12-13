@@ -143,11 +143,17 @@ function mod:ENCOUNTER_END(_, encounterId, _, _, _, status)
 	if encounterId == 2440 then
 		if status == 0 then
 			-- delay slightly to avoid reregistering ENCOUNTER_END as part of Reboot during this ENCOUNTER_END dispatch
-			self:SimpleTimer(function() self:Wipe() end, 1)
+			self:ScheduleCallback(2440, 1, function() self:Wipe() end)
 		else
 			self:Win()
 		end
 	end
+end
+
+local function warnNotes()
+	-- alerts when the notes are fully spawned and ready to be collected
+	mod:Message("notes", "cyan", L.notes, L.notes_icon)
+	mod:PlaySound("notes", "info")
 end
 
 function mod:CHAT_MSG_RAID_BOSS_EMOTE(event)
@@ -156,7 +162,7 @@ function mod:CHAT_MSG_RAID_BOSS_EMOTE(event)
 		self:StopBar(353706) -- Rowdy
 		-- notes appear after 4s and are active at 5s
 		self:Bar("notes", 5.0, L.notes, L.notes_icon)
-		self:ScheduleTimer("Notes", 5.0)
+		self:ScheduleCallback(348567, 5.0, warnNotes)
 		-- There is one performance phase immediately at the start of the fight and then one after the add wave
 		if addWave >= 1 then
 			self:UnregisterEvent(event)
@@ -199,12 +205,6 @@ function mod:EncounterEvent(args) -- Zo'gron engaged
 end
 
 -- General
-
-function mod:Notes()
-	-- alerts when the notes are fully spawned and ready to be collected
-	self:Message("notes", "cyan", L.notes, L.notes_icon)
-	self:PlaySound("notes", "info")
-end
 
 function mod:UpTempoApplied(args)
 	if self:Me(args.destGUID) then
@@ -299,7 +299,7 @@ function mod:SuppressionSpark(args)
 	self:Message(args.spellId, "red")
 	-- 6s cast, notes appear after 4s and are active at 5s
 	self:Bar("notes", 5.0, L.notes, L.notes_icon)
-	self:ScheduleTimer("Notes", 5.0)
+	self:ScheduleCallback(348567, 5.0, warnNotes)
 	self:CDBar(args.spellId, 37.7)
 	self:PlaySound(args.spellId, "info")
 end
@@ -325,7 +325,7 @@ do
 		finalWarningCount = finalWarningCount + 1
 		-- 20s cast, notes appear after 4s and are active at 5s
 		self:Bar("notes", 5.0, L.notes, L.notes_icon)
-		self:ScheduleTimer("Notes", 5.0)
+		self:ScheduleCallback(348567, 5.0, warnNotes)
 		self:CastBar(args.spellId, 20)
 		self:PlaySound(args.spellId, "long")
 	end
