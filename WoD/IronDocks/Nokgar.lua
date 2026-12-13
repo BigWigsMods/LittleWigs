@@ -203,6 +203,9 @@ function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
 			activeBars[eventID] = nil
 		elseif state == 3 then -- Canceled
 			self:StopBar(barInfo.msg)
+			if barInfo.cancelCallback then
+				barInfo.cancelCallback()
+			end
 			activeBars[eventID] = nil
 		end
 	elseif backupBars[eventID] then
@@ -239,6 +242,9 @@ function mod:BurningArrowsTimeline(eventInfo) -- Burning Arrows
 	return {
 		msg = barText,
 		key = 164635,
+		cancelCallback = function()
+			burningArrowsCount = burningArrowsCount - 1
+		end,
 		callback = function()
 			self:Message(164635, "yellow", barText)
 			self:PlaySound(164635, "info")
@@ -253,6 +259,9 @@ function mod:FerociousHowlTimeline(eventInfo) -- Ferocious Howl
 	return {
 		msg = barText,
 		key = 1321898,
+		cancelCallback = function()
+			ferociousHowlCount = ferociousHowlCount - 1
+		end,
 		callback = function()
 			self:Message(1321898, "red", barText)
 			self:PlaySound(1321898, "alert")
@@ -267,6 +276,9 @@ function mod:ViciousSwingTimeline(eventInfo) -- Vicious Swing
 	return {
 		msg = barText,
 		key = 1321891,
+		cancelCallback = function()
+			viciousSwingCount = viciousSwingCount - 1
+		end,
 		callback = function()
 			self:Message(1321891, "purple", barText)
 			self:PlaySound(1321891, "alert")
@@ -281,6 +293,9 @@ function mod:SavageLeapTimeline(eventInfo) -- Savage Leap
 	return {
 		msg = barText,
 		key = 1321893,
+		cancelCallback = function()
+			savageLeapCount = savageLeapCount - 1
+		end,
 		callback = function()
 			self:Message(1321893, "orange", barText)
 			self:PlaySound(1321893, "alarm")
