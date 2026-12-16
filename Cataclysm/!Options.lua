@@ -548,7 +548,7 @@ BigWigs:AddColors("High Priestess Azil", {
 	[1323573] = "orange",
 	[1323672] = "cyan",
 	[1323704] = "yellow",
-	[1326283] = "purple",
+	[1326283] = {"blue","purple"},
 })
 
 BigWigs:AddSounds("High Priestess Azil", {
