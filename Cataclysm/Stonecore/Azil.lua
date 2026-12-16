@@ -111,6 +111,7 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 	end
 
 	function mod:OnBossDisable()
+		self:SendMessage("BigWigs_AllowBlizzMessages")
 		for eventID in next, backupBars do
 			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
 		end
