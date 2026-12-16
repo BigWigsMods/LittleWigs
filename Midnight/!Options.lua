@@ -566,6 +566,21 @@ BigWigs:AddColors("The Blinding Vale Trash", {
 BigWigs:AddSounds("The Blinding Vale Trash", {
 })
 
+BigWigs:AddColors("Deepskar Foremen", {
+	[1310995] = {"blue","yellow"},
+	[1319664] = "orange",
+	[1320215] = "cyan",
+	[1320648] = "orange",
+	[1324932] = "red",
+})
+
+BigWigs:AddSounds("Deepskar Foremen", {
+	[1310995] = "alert",
+	[1319664] = "alarm",
+	[1320215] = "long",
+	[1324932] = "info",
+})
+
 BigWigs:AddColors("Taz'Rah", {
 	[1222098] = {"blue","red"},
 	[1296963] = "orange",
