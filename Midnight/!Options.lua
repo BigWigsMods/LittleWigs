@@ -581,6 +581,20 @@ BigWigs:AddSounds("Deepskar Foremen", {
 	[1324932] = "info",
 })
 
+BigWigs:AddColors("Monokk", {
+	[1323219] = "orange",
+	[1323499] = "purple",
+	[1323664] = {"blue","red"},
+	[1330194] = "cyan",
+})
+
+BigWigs:AddSounds("Monokk", {
+	[1323219] = "alarm",
+	[1323499] = "alert",
+	[1323664] = "info",
+	[1330194] = "long",
+})
+
 BigWigs:AddColors("Taz'Rah", {
 	[1222098] = {"blue","red"},
 	[1296963] = "orange",
