@@ -595,6 +595,20 @@ BigWigs:AddSounds("Monokk", {
 	[1330194] = "long",
 })
 
+BigWigs:AddColors("Stenvarg", {
+	[1321321] = "red",
+	[1321503] = "purple",
+	[1321866] = "yellow",
+	[1331567] = "orange",
+})
+
+BigWigs:AddSounds("Stenvarg", {
+	[1321321] = "alarm",
+	[1321503] = "alert",
+	[1321866] = "info",
+	[1331567] = "alarm",
+})
+
 BigWigs:AddColors("Taz'Rah", {
 	[1222098] = {"blue","red"},
 	[1296963] = "orange",
