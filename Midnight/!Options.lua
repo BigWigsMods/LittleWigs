@@ -596,14 +596,16 @@ BigWigs:AddSounds("Monokk", {
 })
 
 BigWigs:AddColors("Stenvarg", {
-	[1321321] = "red",
+	[1321321] = {"blue","red"},
+	[1321403] = "orange",
 	[1321503] = "purple",
 	[1321866] = "yellow",
 	[1331567] = "orange",
 })
 
 BigWigs:AddSounds("Stenvarg", {
-	[1321321] = "alarm",
+	[1321321] = "alert",
+	[1321403] = "info",
 	[1321503] = "alert",
 	[1321866] = "info",
 	[1331567] = "alarm",

@@ -13,6 +13,7 @@ mod:SetRespawnTime(30)
 --
 
 local impaleCount = 1
+local lastImpale = 0
 local massacreCount = 1
 local titanicBolaCount = 1
 local titanCaltropsCount = 1
@@ -24,7 +25,8 @@ local backupBars = {}
 --
 
 mod:SetRenames({
-	[1321321] = {1321321}, -- Impale
+	[1321321] = {1321321, CL.you:format(mod:SpellName(1321321)), notes = {CL.generalNote, CL.messageOnYouNote}, original = {1321321, CL.you:format(mod:SpellName(1321321))}}, -- Impale
+	[1321403] = {1321403, CL.cast:format(mod:SpellName(1321403)), notes = {CL.generalNote, CL.castTimerNote}, original = false}, -- Crushing Leap
 	[1321503] = {1321503}, -- Massacre
 	[1321866] = {1321866}, -- Titanic Bola
 	[1331567] = {1331567}, -- Titan Caltrops
@@ -49,6 +51,7 @@ mod:SetAuraData({
 function mod:GetOptions()
 	return {
 		1321321, -- Impale
+		{1321403, "CASTBAR"}, -- Crushing Leap
 		1321503, -- Massacre
 		1321866, -- Titanic Bola
 		1331567, -- Titan Caltrops
@@ -60,6 +63,7 @@ end
 mod:UseCustomTimers(true)
 function mod:OnEncounterStart()
 	impaleCount = 1
+	lastImpale = 0
 	massacreCount = 1
 	titanicBolaCount = 1
 	titanCaltropsCount = 1
@@ -155,6 +159,17 @@ end
 -- Timeline Ability Handlers
 --
 
+function mod:UNIT_SPELLCAST_START(event, unit) -- Crushing Leap
+	local elapsed = GetTime() - lastImpale
+	if elapsed >= 4 and elapsed <= 7 then -- Crushing Leap cast start (~5.3s after Impale begins)
+		-- TODO at the end of this cast are 2x `[Thraegar Remains] fly off of Stenvarg's belt!`
+		self:UnregisterUnitEvent(event, unit)
+		self:Message(1321403, "orange")
+		self:CastBar(1321403, 4.5, 2)
+		self:PlaySound(1321403, "info")
+	end
+end
+
 function mod:ImpaleTimeline(eventInfo) -- Impale
 	local barText = CL.count:format(self:GetRename(1321321), impaleCount)
 	self:CDBar(1321321, eventInfo.duration, barText, nil, eventInfo.id)
@@ -163,9 +178,11 @@ function mod:ImpaleTimeline(eventInfo) -- Impale
 		msg = barText,
 		key = 1321321,
 		callback = function()
-			-- TODO Crushing Leap follows this
+			self:PersonalMessageFromBlizzMessage(1321321, 1, false, self:GetRename(1321321, 2))
+			lastImpale = GetTime()
+			self:RegisterUnitEvent("UNIT_SPELLCAST_START", nil, "boss1") -- Crushing Leap follows ~5.3s later
 			self:Message(1321321, "red", barText)
-			self:PlaySound(1321321, "alarm")
+			self:PlaySound(1321321, "alert")
 		end
 	}
 end
