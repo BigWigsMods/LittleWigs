@@ -50,8 +50,8 @@ mod:SetAuraData({
 	{1329545, tip = CL.debuffUnderYouNote}, -- Anguish Spike
 	{1328536, tip = CL.debuffFailureGroupSoakNote:format(mod:SpellName(1318626))}, -- Torment
 	{1323251, header = 274014}, -- Erasure (Magister's Memory)
-	{1323322, header = 277293, tip = CL.debuffTargetedNote:format(mod:SpellName(1323322))}, -- Echo of Coercion (Delqo)
-	{1323333, tip = CL.debuffFailureNote}, -- Echo of Coercion (Delqo)
+	{1323322, header = 277293, tip = CL.debuffTargetedNote:format(mod:SpellName(1323322))}, -- Echo of Coercion (Echo of Coercion)
+	{1323333, tip = CL.debuffFailureNote}, -- Echo of Coercion (Echo of Coercion)
 })
 
 --------------------------------------------------------------------------------
