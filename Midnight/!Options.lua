@@ -108,6 +108,20 @@ BigWigs:AddColors("Kindo'jan", {
 BigWigs:AddSounds("Kindo'jan", {
 })
 
+BigWigs:AddColors("Astalor's Anguish", {
+	[1315394] = "orange",
+	[1318626] = "yellow",
+	[1319794] = "cyan",
+	[1329525] = "red",
+})
+
+BigWigs:AddSounds("Astalor's Anguish", {
+	[1315394] = "alarm",
+	[1318626] = "long",
+	[1319794] = "info",
+	[1329525] = "alert",
+})
+
 BigWigs:AddColors("Gladius Slaurna", {
 })
 

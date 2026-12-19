@@ -44,6 +44,12 @@ BigWigsAPI.SetBossModuleLocale("Kindo'jan", {
 	kindojan = "金多詹",
 })
 
+-- Delves: Letting Chamber
+
+BigWigsAPI.SetBossModuleLocale("Astalor's Anguish", {
+	astalorsAnguish = "阿斯塔樂的苦痛",
+})
+
 -- Delves: Parhelion Plaza
 
 BigWigsAPI.SetBossModuleLocale("Gladius Slaurna", {
