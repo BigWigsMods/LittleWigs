@@ -64,7 +64,7 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 		[1322510] = {1322510}, -- Focused Fire
 		[1322566] = {1322566}, -- Rive
 		[1327396] = {1327396}, -- Crushing Slam
-		[168927] = {168927}, -- Cannon Barrage
+		[168927] = {168927, CL.over:format(mod:SpellName(168927)), notes = {CL.generalNote, CL.messageCastOverNote}, original = {168927, CL.over:format(mod:SpellName(168927))}}, -- Cannon Barrage
 	})
 end
 
@@ -74,6 +74,10 @@ end
 
 if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 	mod:SetAuraData({
+		{1322510, tip = CL.preDebuffNote}, -- Focused Fire
+		{168398, tip = CL.debuffTargetedNote:format(mod:SpellName(168398))}, -- Focused Fire
+		{1322566, tip = CL.debuffTankAfterCastNote:format(mod:SpellName(1322566))}, -- Rive
+		{168227, tip = CL.debuffGroupAfterCastNote:format(mod:SpellName(168227))}, -- Gronn Smash
 	})
 end
 
@@ -231,6 +235,10 @@ function mod:CannonBarrageTimeline(eventInfo) -- Cannon Barrage
 	local barText = CL.count:format(self:GetRename(168927), cannonBarrageCount)
 	self:CDBar(168927, eventInfo.duration, barText, nil, eventInfo.id)
 	cannonBarrageCount = cannonBarrageCount + 1
+	if cannonBarrageCount > 2 then
+		self:Message(168927, "green", self:GetRename(168927, 2)) -- Cannon Barrage over
+		self:PlaySound(168927, "info")
+	end
 	return {
 		msg = barText,
 		key = 168927,
@@ -249,21 +257,21 @@ end
 
 function mod:GronnSmash(args)
 	self:Message(args.spellId, "orange")
-	self:PlaySound(args.spellId, "long")
 	self:StopBar(168965) -- Berserker Leap
 	self:StopBar(168348) -- Rapid Fire
+	self:PlaySound(args.spellId, "long")
 end
 
 function mod:CannonBarrage(args)
 	self:Message(args.spellId, "yellow")
-	self:PlaySound(args.spellId, "alert")
 	self:Flash(args.spellId)
+	self:PlaySound(args.spellId, "alert")
 end
 
 function mod:EncounterEvent() -- Cannon Barrage ends
 	self:Message(168929, "green", CL.over:format(self:SpellName(168929)))
-	self:PlaySound(168929, "info")
 	self:Bar(168227, 40.7) -- Gronn Smash
+	self:PlaySound(168929, "info")
 end
 
 function mod:SkullocDeath()
@@ -274,8 +282,8 @@ end
 
 function mod:BerserkerLeap(args)
 	self:Message(args.spellId, "orange")
-	self:PlaySound(args.spellId, "alert")
 	self:CDBar(args.spellId, 19.5)
+	self:PlaySound(args.spellId, "alert")
 end
 
 function mod:KoramarDeath()
@@ -288,6 +296,6 @@ end
 function mod:RapidFire(args)
 	local isOnMe = self:Me(args.destGUID)
 	self:TargetMessage(168348, "red", args.destName)
-	self:PlaySound(168348, isOnMe and "warning" or "alert", nil, args.destName)
 	self:Bar(168348, 12.2)
+	self:PlaySound(168348, isOnMe and "warning" or "alert", nil, args.destName)
 end

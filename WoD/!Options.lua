@@ -306,7 +306,7 @@ BigWigs:AddSounds("Oshir", {
 BigWigs:AddColors("Skulloc", {
 	[168227] = "orange",
 	[168348] = {"blue","red"},
-	[168927] = "cyan",
+	[168927] = {"cyan","green"},
 	[168929] = {"green","yellow"},
 	[168965] = "orange",
 	[1322510] = "blue",
@@ -317,7 +317,7 @@ BigWigs:AddColors("Skulloc", {
 BigWigs:AddSounds("Skulloc", {
 	[168227] = "long",
 	[168348] = {"alert","warning"},
-	[168927] = "long",
+	[168927] = {"info","long"},
 	[168929] = {"alert","info"},
 	[168965] = "alert",
 	[1322510] = "info",
