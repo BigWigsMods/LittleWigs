@@ -48,7 +48,6 @@ end
 local endlessTormentCount = 1
 local agonizeCount = 1
 local riteOfSupremacyCount = 1
-local count39 = 1
 local activeBars = {}
 local backupBars = {}
 
@@ -102,7 +101,6 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 		endlessTormentCount = 1
 		agonizeCount = 1
 		riteOfSupremacyCount = 1
-		count39 = 1
 		activeBars = {}
 		backupBars = {}
 		if self:ShouldShowBars() then
@@ -127,15 +125,15 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
 	local duration = self:RoundNumber(eventInfo.duration, 0)
 	local barInfo
-	-- initial: IS 5s, ET 14s, Ag 28s, RoS 39s
-	-- repeating cycle: Ag 20->33s, IS 30s, ET 39s, RoS 64s
-	if duration == 5 or (duration == 30 and not self:IsWiping()) then -- Iron Spikes
+	-- initial: IS 5s, ET 14s, Ag 28s, RoS 36s
+	-- repeating cycle: IS 20s, ET 29s, Ag 43s, RoS 51s
+	if duration == 5 or duration == 20 then -- Iron Spikes
 		barInfo = self:IronSpikesTimeline(eventInfo)
-	elseif duration == 14 or (duration == 39 and count39 > 1) then -- Endless Torment
+	elseif duration == 14 or duration == 29 then -- Endless Torment
 		barInfo = self:EndlessTormentTimeline(eventInfo)
-	elseif duration == 28 or duration == 20 or duration == 33 then -- Agonize
+	elseif duration == 28 or duration == 43 then -- Agonize
 		barInfo = self:AgonizeTimeline(eventInfo)
-	elseif duration == 39 or duration == 64 then -- Rite of Supremacy
+	elseif duration == 36 or duration == 51 then -- Rite of Supremacy
 		barInfo = self:RiteOfSupremacyTimeline(eventInfo)
 	elseif not self:IsWiping() then
 		self:ErrorForTimelineEvent(eventInfo)
@@ -145,9 +143,6 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
 			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
 		end
-	end
-	if duration == 39 then
-		count39 = count39 + 1
 	end
 	if barInfo then
 		activeBars[eventInfo.id] = barInfo
