@@ -64,7 +64,7 @@ end
 local resonatingOrbCount = 1
 local shatteredDefenseCount = 1
 local radiantEjectionCount = 1
-local unstablePowerCount = 1
+local unstableDynamoCount = 1
 local crushingStompCount = 1
 local activeBars = {}
 local backupBars = {}
@@ -74,7 +74,7 @@ local won = false -- Shattered Defense can also be applied after win
 local timelineSpellHandlers = {
 	[372623] = "ResonatingOrbTimeline",
 	[1329833] = "RadiantEjectionTimeline",
-	[1329758] = "UnstablePowerTimeline",
+	[1329758] = "UnstableDynamoTimeline",
 	[372701] = "CrushingStompTimeline",
 }
 
@@ -87,7 +87,7 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 		[372623] = {372623}, -- Resonating Orbs
 		[1329756] = {1329756, CL.onboss:format(mod:SpellName(1329756)), notes = {CL.generalNote, CL.timerNote}, original = {1329756, CL.onboss:format(mod:SpellName(1329756))}}, -- Shattered Defense
 		[1329833] = {1329833, CL.you:format(mod:SpellName(1329833)), notes = {CL.generalNote, CL.messageOnYouNote}, original = {1329833, CL.you:format(mod:SpellName(1329833))}}, -- Radiant Ejection
-		[1329758] = {1329758}, -- Unstable Power
+		[1329758] = {1329758, CL.onboss:format(mod:SpellName(1329758)), notes = {CL.generalNote, CL.timerNote}, original = {1329758, CL.onboss:format(mod:SpellName(1329758))}}, -- Unstable Dynamo
 		[372701] = {372701}, -- Crushing Stomp
 	})
 end
@@ -101,6 +101,8 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 		{372652, soundOnApplied = "warning", tip = CL.debuffFailureMoveFromCastNote:format(mod:SpellName(372623))}, -- Resonating Orbs
 		{1329831, tip = CL.debuffTargetedNote:format(mod:SpellName(1329833))}, -- Radiant Ejection
 		{1329847, tip = CL.debuffDotAfterCastNote:format(mod:SpellName(1329833))}, -- Radiant Ejection
+		{1335656, tip = CL.debuffGroupAfterCastNote:format(mod:SpellName(1329758))}, -- Rising Instability
+		{1336756, soundOnApplied = "underyou", tip = CL.debuffUnderYouNote}, -- Titanic Residue
 	})
 end
 
@@ -114,7 +116,7 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 			372623, -- Resonating Orbs
 			1329756, -- Shattered Defense
 			1329833, -- Radiant Ejection
-			1329758, -- Unstable Power
+			1329758, -- Unstable Dynamo
 			372701, -- Crushing Stomp
 		}
 	end
@@ -127,7 +129,7 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 		resonatingOrbCount = 1
 		shatteredDefenseCount = 1
 		radiantEjectionCount = 1
-		unstablePowerCount = 1
+		unstableDynamoCount = 1
 		crushingStompCount = 1
 		activeBars = {}
 		backupBars = {}
@@ -138,6 +140,8 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
 			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
 			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
+			self:SendMessage("BigWigs_BlockBlizzMessages")
+			self:RegisterEvent("ENCOUNTER_WARNING")
 		end
 	end
 
@@ -146,6 +150,7 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 	end
 
 	function mod:OnBossDisable()
+		self:SendMessage("BigWigs_AllowBlizzMessages")
 		for eventID in next, backupBars do
 			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
 		end
@@ -179,18 +184,18 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	if resuming > 0 and not self:IsWiping() then -- a canceled event was re-added
 		resumedSpell, resumedDuration = self:GetResumedSpell(eventInfo)
 	end
-	-- initial: RO 6s, RE 13s, UP 23s
-	-- repeating cycle (after UP): CS 20s->27s, RO 30s, RE 37s, UP 57s
+	-- initial: RO 6s, RE 13s, UD 23s
+	-- repeating cycle (after UD): CS 25->27s, RO 35s, RE 42s, UD 62s
 	if resumedSpell then -- best effort, the duration of a resumed event is not a canonical value
 		resuming = resuming - 1
 		barInfo = self[timelineSpellHandlers[resumedSpell]](self, eventInfo, resumedDuration)
-	elseif duration == 6 or (duration == 30 and not self:IsWiping()) then -- Resonating Orbs
+	elseif duration == 6 or (duration == 35 and not self:IsWiping()) then -- Resonating Orbs
 		barInfo = self:ResonatingOrbTimeline(eventInfo)
-	elseif duration == 13 or duration == 37 then -- Radiant Ejection
+	elseif duration == 13 or duration == 42 then -- Radiant Ejection
 		barInfo = self:RadiantEjectionTimeline(eventInfo)
-	elseif duration == 23 or duration == 57 then -- Unstable Power
-		barInfo = self:UnstablePowerTimeline(eventInfo)
-	elseif duration == 20 or duration == 27 then -- Crushing Stomp
+	elseif duration == 23 or duration == 62 then -- Unstable Dynamo
+		barInfo = self:UnstableDynamoTimeline(eventInfo)
+	elseif duration == 25 or duration == 27 then -- Crushing Stomp
 		barInfo = self:CrushingStompTimeline(eventInfo)
 	elseif not self:IsWiping() then
 		self:ErrorForTimelineEvent(eventInfo)
@@ -267,6 +272,17 @@ end
 -- Timeline Ability Handlers
 --
 
+function mod:ENCOUNTER_WARNING(_, info)
+	if info.severity == 1 and info.targetName then -- Radiant Ejection
+		self:PersonalMessage(1329833, false, self:GetRename(1329833, 2))
+	elseif info.severity == 2 then -- Unstable Dynamo
+		if info.targetName then -- on boss (also fires on cast start without info.targetName)
+			self:Message(1329758, "yellow", self:GetRename(1329758, 2))
+			self:PlaySound(1329758, "warning")
+		end
+	end
+end
+
 function mod:ResonatingOrbTimeline(eventInfo, maxDuration) -- Resonating Orbs
 	local barText = CL.count:format(self:GetRename(372623), resonatingOrbCount)
 	if maxDuration then
@@ -307,31 +323,29 @@ function mod:RadiantEjectionTimeline(eventInfo, maxDuration) -- Radiant Ejection
 			radiantEjectionCount = radiantEjectionCount - 1
 		end,
 		callback = function()
-			self:PersonalMessageFromBlizzMessage(1329833, 1, false, self:GetRename(1329833, 2))
 			self:Message(1329833, "red", barText)
 			self:PlaySound(1329833, "alarm")
 		end
 	}
 end
 
-function mod:UnstablePowerTimeline(eventInfo, maxDuration) -- Unstable Power
-	local barText = CL.count:format(self:GetRename(1329758), unstablePowerCount)
+function mod:UnstableDynamoTimeline(eventInfo, maxDuration) -- Unstable Dynamo
+	local barText = CL.count:format(self:GetRename(1329758), unstableDynamoCount)
 	if maxDuration then
 		self:CDBar(1329758, {eventInfo.duration, maxDuration}, barText, nil, eventInfo.id)
 	else
 		self:CDBar(1329758, eventInfo.duration, barText, nil, eventInfo.id)
 	end
-	unstablePowerCount = unstablePowerCount + 1
+	unstableDynamoCount = unstableDynamoCount + 1
 	return {
 		msg = barText,
 		key = 1329758,
 		duration = eventInfo.duration,
 		expirationTime = GetTime() + eventInfo.duration,
 		cancelCallback = function()
-			unstablePowerCount = unstablePowerCount - 1
+			unstableDynamoCount = unstableDynamoCount - 1
 		end,
 		callback = function()
-			self:StopBlizzMessages(1)
 			self:Message(1329758, "yellow", barText)
 			self:PlaySound(1329758, "long")
 		end

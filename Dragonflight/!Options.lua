@@ -1130,7 +1130,7 @@ BigWigs:AddSounds("Sentinel Talondras", {
 	[372718] = "alert",
 	[372719] = {"info","long","warning"},
 	[1329756] = "info",
-	[1329758] = "long",
+	[1329758] = {"long","warning"},
 	[1329833] = "alarm",
 })
 
