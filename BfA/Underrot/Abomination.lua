@@ -52,7 +52,8 @@ end
 local cleansingLightCount = 1
 local vileExpulsionCount = 1
 local waveOfDecayCount = 1
-local count24 = 1
+local count27 = 1
+local count28 = 1
 local activeBars = {}
 local backupBars = {}
 
@@ -74,6 +75,7 @@ end
 
 if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 	mod:SetAuraData({
+		{269301, soundOnAppliedDose = "none", tip = CL.debuffGroupAfterCastNote:format(mod:SpellName(269303))}, -- Putrid Blood
 		{269838, soundOnApplied = "none", tip = CL.debuffUnderYouNote}, -- Lingering Corruption
 	})
 end
@@ -88,6 +90,7 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 			1331874, -- Cleansing Light
 			269842, -- Vile Expulsion
 			1331889, -- Wave of Decay
+			-- TODO can we do something for 1331894 cast->channel by boss2?
 		}
 	end
 
@@ -99,7 +102,8 @@ if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
 		cleansingLightCount = 1
 		vileExpulsionCount = 1
 		waveOfDecayCount = 1
-		count24 = 1
+		count27 = 1
+		count28 = 1
 		activeBars = {}
 		backupBars = {}
 		if self:ShouldShowBars() then
@@ -124,12 +128,12 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
 	local duration = self:RoundNumber(eventInfo.duration, 0)
 	local barInfo
-	-- repeating cycle: CL 7->24->24s, VE 9->24->24s, WoD 19->24->24s
-	if duration == 7 or (duration == 24 and count24 % 3 == 1) then -- Cleansing Light
+	-- repeating cycle: CL 7s->24s->27s, VE 9s->27s->28s, WoD 19s->27s->28s
+	if duration == 7 or duration == 24 or (duration == 27 and count27 % 3 == 0) then -- Cleansing Light
 		barInfo = self:CleansingLightTimeline(eventInfo)
-	elseif duration == 9 or (duration == 24 and count24 % 3 == 2) then -- Vile Expulsion
+	elseif duration == 9 or (duration == 27 and count27 % 3 == 1) or (duration == 28 and count28 % 2 == 1) then -- Vile Expulsion
 		barInfo = self:VileExpulsionTimeline(eventInfo)
-	elseif duration == 19 or (duration == 24 and count24 % 3 == 0) then -- Wave of Decay
+	elseif duration == 19 or (duration == 27 and count27 % 3 == 2) or (duration == 28 and count28 % 2 == 0) then -- Wave of Decay
 		barInfo = self:WaveOfDecayTimeline(eventInfo)
 	elseif not self:IsWiping() then
 		self:ErrorForTimelineEvent(eventInfo)
@@ -140,8 +144,11 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
 		end
 	end
-	if duration == 24 then
-		count24 = count24 + 1
+	if duration == 27 then
+		count27 = count27 + 1
+	end
+	if duration == 28 then
+		count28 = count28 + 1
 	end
 	if barInfo then
 		activeBars[eventInfo.id] = barInfo
