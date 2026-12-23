@@ -191,6 +191,7 @@ function mod:EruptingRoarTimeline(eventInfo) -- Erupting Roar
 		msg = barText,
 		key = 1323140,
 		callback = function()
+			self:StopBlizzMessages(1)
 			self:Message(1323140, "orange", barText)
 			self:PlaySound(1323140, "alarm")
 		end
