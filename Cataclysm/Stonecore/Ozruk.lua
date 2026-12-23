@@ -240,7 +240,7 @@ function mod:ElementiumBulwarkTimeline(eventInfo) -- Elementium Bulwark
 		callback = function()
 			self:StopBlizzMessages(1)
 			self:Message(1323840, "yellow", barText)
-			self:CastBar(1323840, 2, 3)
+			self:CastBar(1323840, 2, 2)
 			self:ScheduleTimer(function()
 				self:Bar(1323840, 15, self:GetRename(1323840, 3))
 			end, 2)
