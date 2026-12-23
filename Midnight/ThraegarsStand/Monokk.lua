@@ -16,10 +16,10 @@ local ruptureSpiresCount = 1
 local reverberatingSmashCount = 1
 local chargedQuakeCount = 1
 local shapeAzeriteCount = 1
-local count5 = 1
-local count18 = 1
+local count11 = 1
+local count19 = 1
 local count23 = 1
-local count30 = 1
+local count35 = 1
 local activeBars = {}
 local backupBars = {}
 
@@ -65,10 +65,10 @@ function mod:OnEncounterStart()
 	reverberatingSmashCount = 1
 	chargedQuakeCount = 1
 	shapeAzeriteCount = 1
-	count5 = 1
-	count18 = 1
+	count11 = 1
+	count19 = 1
 	count23 = 1
-	count30 = 1
+	count35 = 1
 	activeBars = {}
 	backupBars = {}
 	if self:ShouldShowBars() then
@@ -93,39 +93,37 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	local duration = self:RoundNumber(eventInfo.duration, 0)
 	local barInfo
 	if self:Mythic() then
-		-- initial timers: RuS 5s->45s, ReS 11s->38s, CQ 17s->18s, SA 30s->25s (2nd timer for each ability always canceled)
-		-- then repeating cycle: ReS 5s->23s->23s, RuS 10s->30s, CQ 18s->18s, SA 30s->30s (last timer for each ability is always canceled)
-		if duration == 45 or duration == 38 or duration == 25 then
-			return -- always canceled
-		elseif (duration == 5 and count5 == 1) or duration == 10 then -- Rupture Spires
-			if duration == 5 then
-				count5 = count5 + 1
-			end
+		-- initial: RuS 5s->45s, ReS 11s->19s->19s, CQ 21s->32s, SA 35s->35s (last timer per ability always canceled)
+		-- cycle:   ReS 1s->23s->23s, RuS 11s->35s, CQ 18s->32s, SA 35s->35s (last timer per ability always canceled)
+		if duration == 5 or (duration == 11 and count11 > 1) or duration == 45 then -- Rupture Spires
+			if duration == 45 then return end -- initial follow-up, always canceled
 			barInfo = self:RuptureSpiresTimeline(eventInfo)
-		elseif duration == 11 or (duration == 5 and count5 > 1) or duration == 23 then -- Reverberating Smash
-			if duration == 5 then
-				count5 = count5 + 1
-			elseif duration == 23 and count23 % 2 == 0 then
-				count23 = count23 + 1
-				return -- 2nd 23 always canceled
+		elseif duration == 11 or duration == 19 or duration == 1 or duration == 23 then -- Reverberating Smash
+			if duration == 11 then
+				count11 = count11 + 1
+			elseif duration == 19 then
+				if count19 % 2 == 0 then
+					count19 = count19 + 1
+					return -- 2nd 19 always canceled
+				end
+				count19 = count19 + 1
 			elseif duration == 23 then
+				if count23 % 2 == 0 then
+					count23 = count23 + 1
+					return -- 2nd 23 always canceled
+				end
 				count23 = count23 + 1
 			end
 			barInfo = self:ReverberatingSmashTimeline(eventInfo)
-		elseif duration == 17 or duration == 18 then -- Charged Quake
-			if duration == 18 and count18 % 2 == 1 then
-				count18 = count18 + 1
-				return -- initial and 2nd 18 always canceled
-			elseif duration == 18 then
-				count18 = count18 + 1
-			end
+		elseif duration == 21 or duration == 18 or duration == 32 then -- Charged Quake
+			if duration == 32 then return end -- follow-ups, always canceled
 			barInfo = self:ChargedQuakeTimeline(eventInfo)
-		elseif (duration == 30 and not self:IsWiping()) then -- Shape Azerite
-			if count30 > 1 and count30 % 3 ~= 2 then
-				count30 = count30 + 1
-				return -- 2nd and 3rd 30 always canceled (Rupture Spires placeholder + 2nd Shape Azerite)
+		elseif duration == 35 then -- Shape Azerite
+			if count35 ~= 1 and count35 % 3 ~= 0 then
+				count35 = count35 + 1
+				return -- SA and RuS follow-ups
 			end
-			count30 = count30 + 1
+			count35 = count35 + 1
 			barInfo = self:ShapeAzeriteTimeline(eventInfo)
 		elseif not self:IsWiping() then
 			self:ErrorForTimelineEvent(eventInfo)
