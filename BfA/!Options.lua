@@ -1593,7 +1593,7 @@ BigWigs:AddSounds("Cragmaw the Infested", {
 })
 
 BigWigs:AddColors("Sporecaller Zancha", {
-	[259717] = {"blue","yellow"},
+	[259717] = {"blue","orange"},
 	[259718] = {"blue","orange"},
 	[259732] = "red",
 	[259830] = "cyan",
@@ -1605,10 +1605,10 @@ BigWigs:AddColors("Sporecaller Zancha", {
 BigWigs:AddSounds("Sporecaller Zancha", {
 	[259717] = "alarm",
 	[259718] = {"alarm","warning"},
-	[259732] = "alarm",
+	[259732] = {"alarm","long"},
 	[259830] = "info",
 	[272457] = "alert",
-	[273271] = "long",
+	[273271] = "info",
 	[273285] = "long",
 })
 
